@@ -1,0 +1,111 @@
+{
+  "bm25_resource_directory": "/tmp/fastembed_cache/models--Qdrant--bm25/snapshots/22b8d2af71a76161e18dd432d2cee0eefa66e412",
+  "bm25_resources": [
+    {
+      "path": "arabic.txt",
+      "sha256": "0df01c0a184d8c15077c6f0ee70e25e0c0308d827b92b14a19f5f819a0c465d0",
+      "size_bytes": 6348
+    },
+    {
+      "path": "config.json",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "size_bytes": 2
+    },
+    {
+      "path": "danish.txt",
+      "sha256": "1bedc9cf5a8830dacf8c4ee0d8b301f0801861756ad0d504431d01047f961b0c",
+      "size_bytes": 424
+    },
+    {
+      "path": "dutch.txt",
+      "sha256": "e5a2a7c390fe3ad0c0a132586ed11492b635d66a1f426cd89677f80b07bc76a6",
+      "size_bytes": 453
+    },
+    {
+      "path": "english.txt",
+      "sha256": "019f104ba2ed07436d05f9cdd3383034ad66014edc27fc651f837e1a038b6451",
+      "size_bytes": 936
+    },
+    {
+      "path": "finnish.txt",
+      "sha256": "952af766edc9b8e7ddc877fc464cbd94b91754b5621fdfdd7020568fd4813fcd",
+      "size_bytes": 1579
+    },
+    {
+      "path": "french.txt",
+      "sha256": "58ac7f7c074b70dc0fc86f6fcf40b2c227e9f95627e90e57971d5cce1e30e2e9",
+      "size_bytes": 813
+    },
+    {
+      "path": "german.txt",
+      "sha256": "f0c25acd7ec02a31f6679d9664ec5222ca846fdbc58db96160f4e7c0ddb0f7ea",
+      "size_bytes": 1362
+    },
+    {
+      "path": "greek.txt",
+      "sha256": "7a97c6dc81144f7e8fcfe976025954ca3731f78a75d1fd86aa87f261fd195dae",
+      "size_bytes": 2167
+    },
+    {
+      "path": "hungarian.txt",
+      "sha256": "64a68b5ebaa616b25bd976ac915c326f2ea8cce8b59a0ac8c5728b980ae4fb0c",
+      "size_bytes": 1227
+    },
+    {
+      "path": "italian.txt",
+      "sha256": "293d7841f198e4012f49e8e5653c3bfd073a58cea1259fa2c0fcec894167b628",
+      "size_bytes": 1654
+    },
+    {
+      "path": "norwegian.txt",
+      "sha256": "f7e5b42208ccf1b1f282f9e0f8570e464272762bda5718b6b26750f510a688dc",
+      "size_bytes": 851
+    },
+    {
+      "path": "portuguese.txt",
+      "sha256": "6e7b98378c6b728266a83ebf035d927abf16b9e0d815d6204d81d90d896bcc9b",
+      "size_bytes": 1286
+    },
+    {
+      "path": "romanian.txt",
+      "sha256": "0ab53d21cbde00c6bf367706a0243c646140ba564cce7e83ac33d80f8923e957",
+      "size_bytes": 1910
+    },
+    {
+      "path": "russian.txt",
+      "sha256": "1743191192b4a4f77fcc216499455dc00c1b8626fdd407076a8deefff80e3d59",
+      "size_bytes": 1235
+    },
+    {
+      "path": "spanish.txt",
+      "sha256": "6125eadf28ba664a60bf4296147bcbd40b80be93670056fdb229960ac15e2310",
+      "size_bytes": 2176
+    },
+    {
+      "path": "swedish.txt",
+      "sha256": "2a9d9d756bc4257d49329994f805c712cd5ab6746162e2082752238766c1c0c8",
+      "size_bytes": 559
+    },
+    {
+      "path": "turkish.txt",
+      "sha256": "f2c7f0c2bd3dba42da700776266831853a3b5f1207fada5c15207334109abb57",
+      "size_bytes": 260
+    }
+  ],
+  "chunk_file_size_bytes": 27092190,
+  "chunk_sha256": "7e182a395622dc9b565e15b1fe63112d3b9eb673de0bab449e3b270d39b57c5c",
+  "collection": "enterprise_rag_10000_8c130cc9dfa7aa52",
+  "collection_status": "green",
+  "exact_point_count": 47670,
+  "fastembed_version": "0.10.0",
+  "indexed_vectors_count": 88757,
+  "optimizer_status": "ok",
+  "payload_indexes": {
+    "doc_id": "keyword",
+    "source_type": "keyword"
+  },
+  "qdrant_client_version": "1.20.1",
+  "segments_count": 2,
+  "sentence_transformers_version": "6.3.0",
+  "torch_version": "2.16.0"
+}

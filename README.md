@@ -49,3 +49,24 @@ development questions only.
 - [Corpus preparation and reproduction](docs/corpus_preparation.md)
 - [Failure log](docs/failure_log.md)
 - [Corpus manifest](data/manifests/corpus_10000_manifest.json)
+
+## Corpus indexing
+
+The prepared corpus is indexed in Qdrant Cloud using BGE dense
+embeddings and BM25 sparse vectors.
+
+| Metric | Result |
+|---|---:|
+| Indexed chunks | 47,670 |
+| Embedding dimensions | 384 |
+| Indexing throughput | 59 chunks/sec |
+| Total indexing pipeline time | 15.90 min |
+
+- Token-aware chunking with deterministic chunk identities.
+- Batched dense and sparse embedding generation.
+- Named vectors with shared document payloads.
+- Source and document metadata indexes.
+- Verified corpus and index manifests.
+
+See [Corpus indexing](docs/corpus_indexing.md) for configuration
+and reproducibility details.

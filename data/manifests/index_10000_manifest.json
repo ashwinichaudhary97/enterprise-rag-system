@@ -1,0 +1,49 @@
+{
+  "bm25_average_length": 156.22179567862386,
+  "chunk_sha256": "7e182a395622dc9b565e15b1fe63112d3b9eb673de0bab449e3b270d39b57c5c",
+  "chunks": 47670,
+  "collection": "enterprise_rag_10000_8c130cc9dfa7aa52",
+  "device": "cuda:0",
+  "empty_sparse_vectors": 1,
+  "fingerprint": "8c130cc9dfa7aa5270e20d9c1d9f07add0abffc77e8da9459a786778397d90ff",
+  "identity": {
+    "chunking": {
+      "chunk_size": 384,
+      "content_field": "raw_content",
+      "metadata_max_tokens": 64,
+      "overlap": 48,
+      "strategy": "fixed"
+    },
+    "corpus_sha256": "fda503e12db52e211b26659e656822e09c77be1729af57bf40c2ac1a098933e7",
+    "embedding": {
+      "batch_size": 64,
+      "dimension": 384,
+      "max_input_tokens": 512,
+      "model_id": "BAAI/bge-small-en-v1.5",
+      "query_instruction": "Represent this sentence for searching relevant passages: ",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+    },
+    "lock_sha256": "9b4bc579cf64c36a929dd9c186dadadfdfd5c9f65c9ef640914d41baf8d16489",
+    "project_commit": "3c515dcb399694bfe9efedb66ca82b27bd525c83",
+    "qdrant": {
+      "batch_size": 128,
+      "dense_vector_name": "dense",
+      "max_attempts": 3,
+      "sparse_vector_name": "sparse",
+      "timeout": 60
+    },
+    "sparse": {
+      "b": 0.75,
+      "batch_size": 256,
+      "k": 1.2,
+      "language": "english",
+      "model_id": "Qdrant/bm25",
+      "token_max_length": 40
+    }
+  },
+  "indexed_points": 47670,
+  "indexing_seconds": 808.31,
+  "records": 10000,
+  "schema_version": 1,
+  "total_seconds": 954.18
+}
