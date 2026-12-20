@@ -20,6 +20,7 @@ from enterprise_rag.indexing.qdrant_index import (
     ensure_payload_indexes,
     upsert_points,
 )
+from enterprise_rag.indexing.representation import build_representation
 from enterprise_rag.indexing.sparse_embeddings import SparseEmbedder
 from enterprise_rag.ingestion.chunking import Chunk, chunk_document
 from enterprise_rag.ingestion.dataset_preparation import sha256_file
@@ -197,10 +198,32 @@ def main():
 
     print(f"Prepared {chunk_count:,} chunks from {records:,} records")
 
+    chunking = config["chunking"]
+    embedding = config["embedding"]
+
+    dense_metadata = chunking.get("dense_metadata", {})
+    sparse_metadata = chunking.get("sparse_metadata", {})
+
+    representation_tokenizer = load_tokenizer(
+        embedding["model_id"],
+        embedding["revision"],
+    )
+
+    def represent(chunk, metadata):
+        return build_representation(
+            chunk,
+            representation_tokenizer,
+            metadata_max_tokens=chunking.get("metadata_max_tokens", 64),
+            max_input_tokens=embedding["max_input_tokens"],
+            **metadata,
+        )
+
     sparse = SparseEmbedder(**config["sparse"])
 
     average_length = sparse.fit_average_length(
-        chunk.text for batch in iter_chunks(chunk_path, 512) for chunk in batch
+        represent(chunk, sparse_metadata)
+        for batch in iter_chunks(chunk_path, 512)
+        for chunk in batch
     )
 
     print("BM25 average chunk length:", average_length)
@@ -230,10 +253,16 @@ def main():
         ensure_payload_indexes(client, collection)
 
         for batch in iter_chunks(chunk_path, qdrant["batch_size"]):
-            texts = [chunk.text for chunk in batch]
+            dense_texts = [represent(chunk, dense_metadata) for chunk in batch]
 
-            dense_vectors = dense.embed_documents(texts)
-            sparse_vectors = sparse.embed_documents(texts)
+            sparse_texts = (
+                dense_texts
+                if dense_metadata == sparse_metadata
+                else [represent(chunk, sparse_metadata) for chunk in batch]
+            )
+
+            dense_vectors = dense.embed_documents(dense_texts)
+            sparse_vectors = sparse.embed_documents(sparse_texts)
 
             empty_sparse += sum(not vector.indices for vector in sparse_vectors)
 

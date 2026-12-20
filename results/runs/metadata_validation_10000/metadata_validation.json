@@ -1,0 +1,87 @@
+{
+  "chunk_sha256": "55678bb533acd962ef6efaa658b7bd56c90d26ce47f04f26a0a1888d89729d39",
+  "configuration": {
+    "strategy": "fixed",
+    "content_field": "content",
+    "chunk_size": 384,
+    "overlap": 48,
+    "metadata_max_tokens": 64,
+    "dense_metadata": {
+      "include_title": true,
+      "include_source": true
+    },
+    "sparse_metadata": {
+      "include_title": true,
+      "include_source": true
+    }
+  },
+  "statistics": {
+    "chunks": 46705,
+    "enriched_chunks": 46705,
+    "missing_titles": 0,
+    "original_total_tokens": 16335664,
+    "enriched_total_tokens": 17151154,
+    "metadata_total_tokens": 815490,
+    "max_metadata_tokens": 64,
+    "max_enriched_input_tokens": 450,
+    "mean_metadata_tokens": 17.46044320736538,
+    "token_overhead_percent": 4.992083578604456,
+    "validation_seconds": 179.43
+  },
+  "per_source": {
+    "slack": {
+      "chunks": 12571,
+      "metadata_tokens": 107520,
+      "original_tokens": 4181462,
+      "enriched_tokens": 4288982
+    },
+    "gmail": {
+      "chunks": 11159,
+      "metadata_tokens": 228280,
+      "original_tokens": 3996817,
+      "enriched_tokens": 4225097
+    },
+    "linear": {
+      "chunks": 5204,
+      "metadata_tokens": 113879,
+      "original_tokens": 1810512,
+      "enriched_tokens": 1924391
+    },
+    "confluence": {
+      "chunks": 5045,
+      "metadata_tokens": 94947,
+      "original_tokens": 1839659,
+      "enriched_tokens": 1934606
+    },
+    "jira": {
+      "chunks": 2391,
+      "metadata_tokens": 65645,
+      "original_tokens": 832686,
+      "enriched_tokens": 898331
+    },
+    "google_drive": {
+      "chunks": 6278,
+      "metadata_tokens": 126581,
+      "original_tokens": 2256383,
+      "enriched_tokens": 2382964
+    },
+    "hubspot": {
+      "chunks": 1163,
+      "metadata_tokens": 13155,
+      "original_tokens": 378807,
+      "enriched_tokens": 391962
+    },
+    "github": {
+      "chunks": 1283,
+      "metadata_tokens": 34213,
+      "original_tokens": 444890,
+      "enriched_tokens": 479103
+    },
+    "fireflies": {
+      "chunks": 1611,
+      "metadata_tokens": 31270,
+      "original_tokens": 594448,
+      "enriched_tokens": 625718
+    }
+  }
+}
