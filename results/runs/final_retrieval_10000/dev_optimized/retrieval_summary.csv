@@ -1,0 +1,2 @@
+method,total_questions,successful_queries,technical_errors,eligible_questions,no_annotated_evidence,complete_evidence_rate_at_10,hit_rate_at_10,mrr_at_10,mrr_at_5,ndcg_at_10,precision_at_5,recall_at_10,recall_at_5,recall_at_50,retrieval_failure_rate_at_10,p50_latency_ms,p95_latency_ms,p99_latency_ms
+hybrid,350,350,0,329,21,0.790273556231003,0.8875379939209727,0.6875934771071549,0.6799392097264437,0.7031036279432356,0.20303951367781153,0.8375536739518502,0.7572900082018623,0.9427244656727939,0.11246200607902736,374.21691750012087,376.93802585002913,382.1199339198961

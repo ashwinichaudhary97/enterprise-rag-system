@@ -1,0 +1,56 @@
+{
+  "benchmark_split_sha256": "892e9c7a141b5e8535c9fabebb3d5a19955243af46bd2028f2ed3e0d07e99698",
+  "candidate_depth": 50,
+  "collection": "enterprise_rag_10000_554da84f240f8636",
+  "config_sha256": "b818a5e692a9c04191f940d096c85b93230d5688cad4eae2c019bbed34b794a4",
+  "device": "cuda:0",
+  "elapsed_seconds": 131.28,
+  "files": {
+    "candidates.jsonl": "d52b6ef4f0f01f87a34a2fe5fda9ae513c7d4fcd606c5e2986db48ea2e1fe2d0",
+    "per_question.csv": "2d1527bd8ac893f5cb3a45591aa2a23ba204fcc9a9eb6b54bf4d315915d4551d",
+    "retrieval_summary.csv": "c1ad209d4108f96be381709adef0fb817ab02b6334b65026da2015a02906fe0b"
+  },
+  "fusion": {
+    "dense_weight": 0.25,
+    "rrf_k": 60,
+    "sparse_weight": 0.75
+  },
+  "index_fingerprint": "554da84f240f8636ad3b68c55d79d3cc74a5510a635c776d6501a8b161488559",
+  "index_manifest_sha256": "aa09cdf7ab8e715df1708435aa7571792e172cbd202277f0579d415a5acb98c6",
+  "lock_sha256": "9b4bc579cf64c36a929dd9c186dadadfdfd5c9f65c9ef640914d41baf8d16489",
+  "methods": [
+    "hybrid"
+  ],
+  "project_commit": "6694873aab14dd0ab8f8998b85834487dc39284f",
+  "schema_version": 1,
+  "source_filter": null,
+  "split": "dev",
+  "status": "complete",
+  "summaries": [
+    {
+      "complete_evidence_rate_at_10": 0.790273556231003,
+      "eligible_questions": 329,
+      "hit_rate_at_10": 0.8875379939209727,
+      "method": "hybrid",
+      "mrr_at_10": 0.6875934771071549,
+      "mrr_at_5": 0.6799392097264437,
+      "ndcg_at_10": 0.7031036279432356,
+      "no_annotated_evidence": 21,
+      "p50_latency_ms": 374.21691750012087,
+      "p95_latency_ms": 376.93802585002913,
+      "p99_latency_ms": 382.1199339198961,
+      "precision_at_5": 0.20303951367781153,
+      "recall_at_10": 0.8375536739518502,
+      "recall_at_5": 0.7572900082018623,
+      "recall_at_50": 0.9427244656727939,
+      "retrieval_failure_rate_at_10": 0.11246200607902736,
+      "successful_queries": 350,
+      "technical_errors": 0,
+      "total_questions": 350
+    }
+  ],
+  "technical_errors": {
+    "hybrid": 0
+  },
+  "total_questions": 350
+}
