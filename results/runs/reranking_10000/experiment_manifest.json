@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "split": "dev",
+  "total_questions": 350,
+  "eligible_questions": 329,
+  "no_annotated_evidence": 21,
+  "index_fingerprint": "554da84f240f8636ad3b68c55d79d3cc74a5510a635c776d6501a8b161488559",
+  "chunk_sha256": "55678bb533acd962ef6efaa658b7bd56c90d26ce47f04f26a0a1888d89729d39",
+  "benchmark_split_sha256": "892e9c7a141b5e8535c9fabebb3d5a19955243af46bd2028f2ed3e0d07e99698",
+  "candidates_sha256": "a38fe3648ec6b0ea2b7c4426a31a0332d5e51a4f95edfbce41fb22e730b55b44",
+  "configuration": {
+    "reranker": {
+      "model_id": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+      "max_input_tokens": 512,
+      "batch_size": 32,
+      "metadata_max_tokens": 64,
+      "include_title": true,
+      "include_source": true
+    },
+    "experiment": {
+      "dense_weight": 0.25,
+      "sparse_weight": 0.75,
+      "rrf_k": 60,
+      "candidate_depths": [
+        20,
+        50
+      ]
+    }
+  },
+  "device": "cuda:0",
+  "total_seconds": 168.15731039499997,
+  "files": {
+    "scores.jsonl": "21cf5714a7d0420f1525db2f2094b7b10339639f720399a1dbe5a69c2a4fe88a",
+    "per_question.csv": "5e353c3d9cb7749f8cf48e3628aa7d7a2ea18f6f794875c1c07321dc05c90f12",
+    "retrieval_summary.csv": "04d6709310e210f6dc556ba49a8e9d3130fac793e56982068eb302d21c957024",
+    "paired_comparison.csv": "fbd2d73ebd087a379b7b402e5fb1f85d81f5af3ed3ef975b8e0c4239f48c3316",
+    "scoring_latency.csv": "272f9b0681fd5f8b172d8fbb0cf903fbb1c994be229f236119724ca4c28bfaf3",
+    "latency_summary.json": "7f3caa103304ed673d0e65ecdbb5d47a4f97951742b795e66b8f12673abc66b2"
+  }
+}

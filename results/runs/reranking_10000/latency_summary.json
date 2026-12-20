@@ -1,0 +1,9 @@
+{
+  "scored_depth": 50,
+  "p50_scoring_ms": 445.20297649995655,
+  "p95_scoring_ms": 483.9760962500293,
+  "p99_scoring_ms": 491.11618696997084,
+  "total_pairs": 17500,
+  "evaluation_loop_seconds": 155.700619352,
+  "live_retrieval_latency_measured": false
+}

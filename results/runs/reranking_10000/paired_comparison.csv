@@ -1,0 +1,4 @@
+configuration,improved_questions,degraded_questions,unchanged_questions
+rrf_baseline,0,0,329
+rerank_20,22,25,282
+rerank_50,26,32,271

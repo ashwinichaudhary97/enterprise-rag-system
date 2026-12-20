@@ -15,3 +15,4 @@ Supporting analysis:
 - [Corpus preparation](corpus_preparation.md)
 - [Baseline retrieval](baseline_retrieval.md)
 | Source-aware chunking reduced top-five hybrid recall | Ranking bottleneck; exact semantic and scoring causes vary by query | 27 of 28 regression instances retained or improved candidate evidence coverage | Retained normalized fixed chunking; preserved source-aware alternatives and evaluated ranking failure cases. |
+| Cross-encoder reranking did not improve evidence coverage meaningfully | Root cause not established; tested relevance scoring did not consistently improve the existing hybrid ranking | Recall@5 changed by +0.03 pp at depth 20 and -1.14 pp at depth 50; top-50 scoring P95 was 483.98 ms | Retain weighted RRF without reranking; preserve implementation and experiment results |

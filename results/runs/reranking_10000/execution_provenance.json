@@ -1,0 +1,15 @@
+{
+  "project_commit": "031d4a98960381ddf19ae0e287c614768c0439d1",
+  "lock_sha256": "9b4bc579cf64c36a929dd9c186dadadfdfd5c9f65c9ef640914d41baf8d16489",
+  "config_sha256": "d30cb41a2dadbdd6948f54ac0be75c867284bda68d8f335212ab88764cacf14b",
+  "input_index_manifest_sha256": "aa09cdf7ab8e715df1708435aa7571792e172cbd202277f0579d415a5acb98c6",
+  "input_run_manifest_sha256": "b294e3fc528347f0296cf42388db13d8ca94b85883858a1832dfc3899f39df23",
+  "experiment_manifest_sha256": "5c5b2672c81818575ab3bf6f8b9fc479ccd3ab728985519fbf140401c94b161e",
+  "environment": {
+    "python": "3.11.9",
+    "torch": "2.16.0+cu132",
+    "sentence_transformers": "6.3.0",
+    "transformers": "5.15.1",
+    "gpu": "Tesla T4"
+  }
+}
