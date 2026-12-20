@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "experiment": "content_normalization",
+  "split": "dev",
+  "corpus_records": 10000,
+  "total_questions": 350,
+  "evidence_bearing_questions": 329,
+  "baseline_content_field": "raw_content",
+  "experiment_content_field": "content",
+  "candidate_depth_per_branch": 50,
+  "index_fingerprint": "fb881620122f492dbc2a5b34fb92b52ab86ffae48665f0361d206033f7eebb8c",
+  "candidate_cache_sha256": "c4edee70dac4b940c36a68d159e54019a146a9f1ae931b0f055e6fd82bdce1f3",
+  "rank_constant": 60,
+  "weight_order": [
+    "dense",
+    "sparse"
+  ],
+  "configurations": {
+    "dense": [
+      1.0,
+      0.0
+    ],
+    "bm25": [
+      0.0,
+      1.0
+    ],
+    "rrf_equal": [
+      0.5,
+      0.5
+    ],
+    "rrf_25_75": [
+      0.25,
+      0.75
+    ],
+    "rrf_10_90": [
+      0.1,
+      0.9
+    ]
+  },
+  "fusion_runner_sha256": "94921862e055cb6923758b7750f553eaf55ec4ae23d8d8ea29c1818bc9c941bd",
+  "fusion_runner_hash_line_endings": "LF",
+  "hybrid_latency_measured": false,
+  "selected_content_field": "content",
+  "selection_reason": "Comparable hybrid quality, improved lexical retrieval, broader evidence coverage and fewer indexed chunks.",
+  "files": {
+    "retrieval_summary.csv": "2146111cabbf98ecb36f60125c01716af4166182faf8918458552a1fcf1b2404",
+    "per_question.csv": "6d2304dbb19a0f68b116599fe403affef380dd26d82be2fd113a2f4f2d6be81e",
+    "run_manifest.json": "68f133b32592f72e0514ef2346c9351beaf7b8b6fdcebf4ca02e5a511a720cd0",
+    "fusion_summary.csv": "e8ddabfa8008c7e00b2367acb0084454582c0e6800522800abfe7a5a5f7ef636",
+    "fusion_per_question.csv": "987ed7d213e22f9c20c9d7e07f101d232fd5a41ff2b7e2d15e2d830d2c814cd1",
+    "normalization_comparison.csv": "e6d2d02d21c3d69e2b9b59ae931eb3c03ed26d64043e7e5ae240d4ea2e1c333a"
+  }
+}
