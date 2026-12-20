@@ -1,0 +1,152 @@
+{
+  "split": "dev",
+  "configuration": "rrf_25_75",
+  "candidate_depth_per_branch": 50,
+  "summaries": {
+    "normalized_fixed": {
+      "eligible_questions": 329,
+      "dense_unique_docs_mean": 38.98784194528876,
+      "dense_unique_docs_median": 40,
+      "sparse_unique_docs_mean": 34.22188449848024,
+      "sparse_unique_docs_median": 36,
+      "union_unique_docs_mean": 62.121580547112465,
+      "dense_candidate_recall": 0.7692200993872726,
+      "sparse_candidate_recall": 0.9216505041733005,
+      "union_candidate_recall": 0.9412420996767501,
+      "union_complete_evidence_questions": 299,
+      "union_no_evidence_questions": 14,
+      "dense_only_evidence_questions": 4,
+      "sparse_only_evidence_questions": 49,
+      "recall_at_5": 0.7347047329570126,
+      "recall_at_10": 0.8198907222463453,
+      "mrr_at_5": 0.6326241134751773,
+      "ndcg_at_10": 0.6645308255965364,
+      "ranking_gap_at_5": 0.20653736671973755,
+      "ranking_miss_at_5_questions": 51
+    },
+    "source_aware_75": {
+      "eligible_questions": 329,
+      "dense_unique_docs_mean": 38.641337386018236,
+      "dense_unique_docs_median": 40,
+      "sparse_unique_docs_mean": 33.83586626139817,
+      "sparse_unique_docs_median": 35,
+      "union_unique_docs_mean": 61.54103343465046,
+      "dense_candidate_recall": 0.7700607902735562,
+      "sparse_candidate_recall": 0.9295447966420611,
+      "union_candidate_recall": 0.9461523616538814,
+      "union_complete_evidence_questions": 305,
+      "union_no_evidence_questions": 13,
+      "dense_only_evidence_questions": 3,
+      "sparse_only_evidence_questions": 50,
+      "recall_at_5": 0.7171853138418488,
+      "recall_at_10": 0.8191730592946398,
+      "mrr_at_5": 0.6264944275582573,
+      "ndcg_at_10": 0.6625729224158353,
+      "ranking_gap_at_5": 0.22896704781203261,
+      "ranking_miss_at_5_questions": 57
+    },
+    "source_aware_50": {
+      "eligible_questions": 329,
+      "dense_unique_docs_mean": 38.40729483282675,
+      "dense_unique_docs_median": 40,
+      "sparse_unique_docs_mean": 33.671732522796354,
+      "sparse_unique_docs_median": 35,
+      "union_unique_docs_mean": 61.13373860182371,
+      "dense_candidate_recall": 0.7707905147874753,
+      "sparse_candidate_recall": 0.9216082887055531,
+      "union_candidate_recall": 0.9432093404737781,
+      "union_complete_evidence_questions": 303,
+      "union_no_evidence_questions": 13,
+      "dense_only_evidence_questions": 5,
+      "sparse_only_evidence_questions": 49,
+      "recall_at_5": 0.7209002750036184,
+      "recall_at_10": 0.8245645776040913,
+      "mrr_at_5": 0.6175278622087133,
+      "ndcg_at_10": 0.657886634898797,
+      "ranking_gap_at_5": 0.2223090654701597,
+      "ranking_miss_at_5_questions": 57
+    }
+  },
+  "paired_comparisons": {
+    "source_aware_75": {
+      "improved": 7,
+      "degraded": 13,
+      "unchanged": 309,
+      "regressions_with_candidate_coverage_loss": 0,
+      "regressions_with_coverage_retained_or_improved": 13,
+      "candidate_coverage_improved_questions": 6,
+      "representative_regressions": [
+        {
+          "question_id": "qst_0021",
+          "recall_at_5_delta": -1.0,
+          "candidate_recall_delta": 0.0,
+          "category": "coverage_retained_or_improved"
+        },
+        {
+          "question_id": "qst_0053",
+          "recall_at_5_delta": -1.0,
+          "candidate_recall_delta": 0.0,
+          "category": "coverage_retained_or_improved"
+        },
+        {
+          "question_id": "qst_0054",
+          "recall_at_5_delta": -1.0,
+          "candidate_recall_delta": 0.0,
+          "category": "coverage_retained_or_improved"
+        },
+        {
+          "question_id": "qst_0087",
+          "recall_at_5_delta": -1.0,
+          "candidate_recall_delta": 0.0,
+          "category": "coverage_retained_or_improved"
+        },
+        {
+          "question_id": "qst_0173",
+          "recall_at_5_delta": -1.0,
+          "candidate_recall_delta": 0.0,
+          "category": "coverage_retained_or_improved"
+        }
+      ]
+    },
+    "source_aware_50": {
+      "improved": 12,
+      "degraded": 15,
+      "unchanged": 302,
+      "regressions_with_candidate_coverage_loss": 1,
+      "regressions_with_coverage_retained_or_improved": 14,
+      "candidate_coverage_improved_questions": 5,
+      "representative_regressions": [
+        {
+          "question_id": "qst_0037",
+          "recall_at_5_delta": -1.0,
+          "candidate_recall_delta": 0.0,
+          "category": "coverage_retained_or_improved"
+        },
+        {
+          "question_id": "qst_0053",
+          "recall_at_5_delta": -1.0,
+          "candidate_recall_delta": 0.0,
+          "category": "coverage_retained_or_improved"
+        },
+        {
+          "question_id": "qst_0087",
+          "recall_at_5_delta": -1.0,
+          "candidate_recall_delta": 0.0,
+          "category": "coverage_retained_or_improved"
+        },
+        {
+          "question_id": "qst_0112",
+          "recall_at_5_delta": -1.0,
+          "candidate_recall_delta": 0.0,
+          "category": "coverage_retained_or_improved"
+        },
+        {
+          "question_id": "qst_0173",
+          "recall_at_5_delta": -1.0,
+          "candidate_recall_delta": 0.0,
+          "category": "coverage_retained_or_improved"
+        }
+      ]
+    }
+  }
+}

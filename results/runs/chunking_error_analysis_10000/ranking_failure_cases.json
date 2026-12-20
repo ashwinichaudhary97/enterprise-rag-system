@@ -1,0 +1,638 @@
+{
+  "qst_0053": {
+    "normalized_fixed": {
+      "question": "What metric label allowlist and caps did the SRE team decide for v1 shadow traffic metrics to prevent high-cardinality issues (including limits for route and experiment labels)?",
+      "question_type": "basic",
+      "expected_doc_ids": [
+        "dsid_87ef890a0795443bb74815e8a6378405"
+      ],
+      "branches": {
+        "dense": {
+          "relevant_chunk_ranks": [
+            2,
+            14,
+            22,
+            24,
+            35
+          ],
+          "evidence_chunks": [
+            {
+              "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+              "rank": 2,
+              "score": 0.8078789,
+              "chunk_index": 0,
+              "token_count": 384,
+              "title": "eng-sre",
+              "text": "Allison Grant: jumping in w/ quick cardinality risk review for shadow traffic dims before we bless ENG-5410 + dashboards. tl;dr: we need an explicit allowlist for *metrics* tags, everything else goes to events/logs only (sampled).\n\nSean Gallagher: +1. last time we shipped “just one more label” we paged ourselves for 2 days :)\n\nLogan Wright: agreed. i pulled the draft schema list from the shadow event PR and the dashboard mockups. some dims are fine for events, but Prom/OTel metrics need hard constraints.\n\nNadia Rahman: can we clarify “metrics” vs “event payload”? we’re planning: (a) shadow_pair event (control+shadow) into analytics store, (b) pre-agg metrics emitted from ingestion/scoring.\n\nAllison Grant: yep. this thread is about labels/dimensions on (b) pre-agg metrics (time series). event payload can be richer *if sampled* + retention is short.\n\nCaleb Johnson: i’ll paste the current proposed metric tags from observability review doc:\n- tenant_id\n- route\n- model_id_control\n- model_id_shadow\n- model_version_control\n- model_version_shadow\n- quant_profile\n- region\n- deployment_mode\n- prompt_id\n- request_fingerprint\n- rubric_version\n- metric_name\n- outcome\n- error_code\n\nSean Gallagher: :no_good: tenant_id + prompt_id + request_fingerprint are immediate “no” for metrics.\n\nMarcus Lin: +1 from security. request_fingerprint in particular is quasi-identifier. even hashed, it becomes a join key and also explodes cardinality.\n\nRavi Menon: on routing side we need fingerprint for deterministic "
+            },
+            {
+              "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+              "rank": 14,
+              "score": 0.7619344,
+              "chunk_index": 5,
+              "token_count": 384,
+              "title": "eng-sre",
+              "text": "latency_bucket (if needed; but we already do histograms)\nBut generally prefer histograms/summary metrics not string buckets.\n\nSean Gallagher: +1. don’t invent new buckets unless we can justify. every bucket is a multiplier.\n\nLogan Wright: action items:\n1) i’ll update ADR + ENG-5410 acceptance criteria w/ explicit allowlist + caps.\n2) Nadia/Caleb: implement “cardinality protection mode” in emitter (route cap + experiment cap + global cap). if tripped, emit metric shadow_cardinality_dropped_total{reason=...}.\n3) Marcus: review event payload fields for quasi-identifiers (fingerprint/prompt_hash) + retention/redaction (separate doc).\n\nMarcus Lin: ack. and we should add a lint/test in CI: metric label set must match allowlist (fail build).\n\nBenji Okafor: +1. we can add validation in policy service too: forbid config that tries to turn on unsafe label emission.\n\nAllison Grant: love it. also: dashboards should *not* encourage filtering by high-card dims. no freeform \"route contains\" on metric queries.\n\nSelene Huang: for science side: we still need segment filters like “deployment_mode, region, route (top), model_id, quant_profile, rubric_version”. that’s enough.\n\nSean Gallagher: can we codify final list here so nobody bikesheds later?\n\nAllison Grant: final for v1 (metrics labels):\nA) always allowed:\n- deployment_mode\n- region\n- model_id\n- quant_profile\n- rubric_version\n- metric_name (from fixed bundle)\n- variant (control|shadow)\n- "
+            }
+          ]
+        },
+        "sparse": {
+          "relevant_chunk_ranks": [
+            8,
+            9,
+            36,
+            40
+          ],
+          "evidence_chunks": [
+            {
+              "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+              "rank": 8,
+              "score": 33.613678,
+              "chunk_index": 5,
+              "token_count": 384,
+              "title": "eng-sre",
+              "text": "latency_bucket (if needed; but we already do histograms)\nBut generally prefer histograms/summary metrics not string buckets.\n\nSean Gallagher: +1. don’t invent new buckets unless we can justify. every bucket is a multiplier.\n\nLogan Wright: action items:\n1) i’ll update ADR + ENG-5410 acceptance criteria w/ explicit allowlist + caps.\n2) Nadia/Caleb: implement “cardinality protection mode” in emitter (route cap + experiment cap + global cap). if tripped, emit metric shadow_cardinality_dropped_total{reason=...}.\n3) Marcus: review event payload fields for quasi-identifiers (fingerprint/prompt_hash) + retention/redaction (separate doc).\n\nMarcus Lin: ack. and we should add a lint/test in CI: metric label set must match allowlist (fail build).\n\nBenji Okafor: +1. we can add validation in policy service too: forbid config that tries to turn on unsafe label emission.\n\nAllison Grant: love it. also: dashboards should *not* encourage filtering by high-card dims. no freeform \"route contains\" on metric queries.\n\nSelene Huang: for science side: we still need segment filters like “deployment_mode, region, route (top), model_id, quant_profile, rubric_version”. that’s enough.\n\nSean Gallagher: can we codify final list here so nobody bikesheds later?\n\nAllison Grant: final for v1 (metrics labels):\nA) always allowed:\n- deployment_mode\n- region\n- model_id\n- quant_profile\n- rubric_version\n- metric_name (from fixed bundle)\n- variant (control|shadow)\n- "
+            },
+            {
+              "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+              "rank": 9,
+              "score": 32.26137,
+              "chunk_index": 2,
+              "token_count": 384,
+              "title": "eng-sre",
+              "text": "(bounded set of v1 metrics)\n- outcome_class (success|refusal|format_error|timeout|server_error|canceled)\n\nSean Gallagher: route_id is only safe if we cap. some tenants create routes like candy.\n\nNadia Rahman: we can enforce: only emit route_id for top N routes by volume per tenant per window, else route_id=\"__other__\". already do similar for some API metrics.\n\nAllison Grant: great, that’s B) with guardrails.\n\nCaleb Johnson: what’s N? \n\nSean Gallagher: for beta i’d say N=50 per tenant per day, plus global cap. we can tune later but need a default that won’t torch us.\n\nLogan Wright: agree w/ N=50. also: drop route_id completely if route_count exceeds cap and the system is in “cardinality protection mode”.\n\nRavi Menon: for routing team, route_id in metrics is helpful. but ok with “other bucket” as long as events still have exact route_id.\n\nAllison Grant: events can keep exact route_id, sampled. metrics gets capped.\n\nSelene Huang: on experiment_id: for shadow experiments we might create a lot of short-lived experiments. metric label might still be ok if we cap active experiments per tenant.\n\nSean Gallagher: experiment_id is a classic “death by a thousand experiments”. i’d prefer: metrics roll up to rollout_id (canary) OR shadow_policy_id, not per-run experiment UUID.\n\nNadia Rahman: rollouts have rollout_id already. shadow experiments in console are “experiment” objects though.\n\nLogan Wright: compromise: B) experiment_id allowed only for “active experiments” list with limit (e.g., 10 active per tenant). "
+            }
+          ]
+        }
+      },
+      "fused_relevant_document_ranks": [
+        4
+      ],
+      "fused_top_10_doc_ids": [
+        "dsid_8caf8da7860d4037a7c7961c0499c27d",
+        "dsid_0f7de237f25e42c98c53c0924606161d",
+        "dsid_ef231eaa03234798a1474034d3bfbeb4",
+        "dsid_87ef890a0795443bb74815e8a6378405",
+        "dsid_9dbe375c683442128ef0dd58a678831c",
+        "dsid_fbe7ee1526a140849be8395328000711",
+        "dsid_6f10b578f17e4d8aa622302ff880659f",
+        "dsid_cd4b89bdd82c4269aad4f0798b83ac48",
+        "dsid_169369179df247fb8d22813f0defc868",
+        "dsid_dfd74d5e8ae9428abc8e3e85a5aea593"
+      ]
+    },
+    "source_aware_75": {
+      "question": "What metric label allowlist and caps did the SRE team decide for v1 shadow traffic metrics to prevent high-cardinality issues (including limits for route and experiment labels)?",
+      "question_type": "basic",
+      "expected_doc_ids": [
+        "dsid_87ef890a0795443bb74815e8a6378405"
+      ],
+      "branches": {
+        "dense": {
+          "relevant_chunk_ranks": [
+            2,
+            14,
+            18,
+            24,
+            27
+          ],
+          "evidence_chunks": [
+            {
+              "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+              "rank": 2,
+              "score": 0.80768543,
+              "chunk_index": 0,
+              "token_count": 370,
+              "title": "eng-sre",
+              "text": "Allison Grant: jumping in w/ quick cardinality risk review for shadow traffic dims before we bless ENG-5410 + dashboards. tl;dr: we need an explicit allowlist for *metrics* tags, everything else goes to events/logs only (sampled).\n\nSean Gallagher: +1. last time we shipped “just one more label” we paged ourselves for 2 days :)\n\nLogan Wright: agreed. i pulled the draft schema list from the shadow event PR and the dashboard mockups. some dims are fine for events, but Prom/OTel metrics need hard constraints.\n\nNadia Rahman: can we clarify “metrics” vs “event payload”? we’re planning: (a) shadow_pair event (control+shadow) into analytics store, (b) pre-agg metrics emitted from ingestion/scoring.\n\nAllison Grant: yep. this thread is about labels/dimensions on (b) pre-agg metrics (time series). event payload can be richer *if sampled* + retention is short.\n\nCaleb Johnson: i’ll paste the current proposed metric tags from observability review doc:\n- tenant_id\n- route\n- model_id_control\n- model_id_shadow\n- model_version_control\n- model_version_shadow\n- quant_profile\n- region\n- deployment_mode\n- prompt_id\n- request_fingerprint\n- rubric_version\n- metric_name\n- outcome\n- error_code\n\nSean Gallagher: :no_good: tenant_id + prompt_id + request_fingerprint are immediate “no” for metrics.\n\nMarcus Lin: +1 from security. request_fingerprint in particular is quasi-identifier. even hashed, it becomes a join key and also explodes cardinality.\n\n"
+            },
+            {
+              "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+              "rank": 14,
+              "score": 0.76010525,
+              "chunk_index": 2,
+              "token_count": 369,
+              "title": "eng-sre",
+              "text": "um) (bounded)\n- rubric_version (bounded)\n- metric_name (bounded set of v1 metrics)\n- outcome_class (success|refusal|format_error|timeout|server_error|canceled)\n\nSean Gallagher: route_id is only safe if we cap. some tenants create routes like candy.\n\nNadia Rahman: we can enforce: only emit route_id for top N routes by volume per tenant per window, else route_id=\"__other__\". already do similar for some API metrics.\n\nAllison Grant: great, that’s B) with guardrails.\n\nCaleb Johnson: what’s N? \n\nSean Gallagher: for beta i’d say N=50 per tenant per day, plus global cap. we can tune later but need a default that won’t torch us.\n\nLogan Wright: agree w/ N=50. also: drop route_id completely if route_count exceeds cap and the system is in “cardinality protection mode”.\n\nRavi Menon: for routing team, route_id in metrics is helpful. but ok with “other bucket” as long as events still have exact route_id.\n\nAllison Grant: events can keep exact route_id, sampled. metrics gets capped.\n\nSelene Huang: on experiment_id: for shadow experiments we might create a lot of short-lived experiments. metric label might still be ok if we cap active experiments per tenant.\n\nSean Gallagher: experiment_id is a classic “death by a thousand experiments”. i’d prefer: metrics roll up to rollout_id (canary) OR shadow_policy_id, not per-run experiment UUID.\n\nNadia Rahman: rollouts have rollout_id already. shadow experiments in console are “experiment” objects though.\n\n"
+            }
+          ]
+        },
+        "sparse": {
+          "relevant_chunk_ranks": [
+            12,
+            27,
+            41,
+            50
+          ],
+          "evidence_chunks": [
+            {
+              "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+              "rank": 12,
+              "score": 30.67524,
+              "chunk_index": 2,
+              "token_count": 369,
+              "title": "eng-sre",
+              "text": "um) (bounded)\n- rubric_version (bounded)\n- metric_name (bounded set of v1 metrics)\n- outcome_class (success|refusal|format_error|timeout|server_error|canceled)\n\nSean Gallagher: route_id is only safe if we cap. some tenants create routes like candy.\n\nNadia Rahman: we can enforce: only emit route_id for top N routes by volume per tenant per window, else route_id=\"__other__\". already do similar for some API metrics.\n\nAllison Grant: great, that’s B) with guardrails.\n\nCaleb Johnson: what’s N? \n\nSean Gallagher: for beta i’d say N=50 per tenant per day, plus global cap. we can tune later but need a default that won’t torch us.\n\nLogan Wright: agree w/ N=50. also: drop route_id completely if route_count exceeds cap and the system is in “cardinality protection mode”.\n\nRavi Menon: for routing team, route_id in metrics is helpful. but ok with “other bucket” as long as events still have exact route_id.\n\nAllison Grant: events can keep exact route_id, sampled. metrics gets capped.\n\nSelene Huang: on experiment_id: for shadow experiments we might create a lot of short-lived experiments. metric label might still be ok if we cap active experiments per tenant.\n\nSean Gallagher: experiment_id is a classic “death by a thousand experiments”. i’d prefer: metrics roll up to rollout_id (canary) OR shadow_policy_id, not per-run experiment UUID.\n\nNadia Rahman: rollouts have rollout_id already. shadow experiments in console are “experiment” objects though.\n\n"
+            },
+            {
+              "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+              "rank": 27,
+              "score": 27.529337,
+              "chunk_index": 5,
+              "token_count": 367,
+              "title": "eng-sre",
+              "text": ", events will have version.\n\nCaleb Johnson: token counts + latency are currently proposed as labels in a couple queries (like bucket=\"0-128\" etc). i assume we want explicit buckets rather than raw values.\n\nAllison Grant: yes. B) bucketed labels allowed:\n- prompt_tokens_bucket (0-128, 129-512, 513-2k, 2k+)\n- completion_tokens_bucket (same)\n- e2e_latency_bucket (if needed; but we already do histograms)\nBut generally prefer histograms/summary metrics not string buckets.\n\nSean Gallagher: +1. don’t invent new buckets unless we can justify. every bucket is a multiplier.\n\nLogan Wright: action items:\n1) i’ll update ADR + ENG-5410 acceptance criteria w/ explicit allowlist + caps.\n2) Nadia/Caleb: implement “cardinality protection mode” in emitter (route cap + experiment cap + global cap). if tripped, emit metric shadow_cardinality_dropped_total{reason=...}.\n3) Marcus: review event payload fields for quasi-identifiers (fingerprint/prompt_hash) + retention/redaction (separate doc).\n\nMarcus Lin: ack. and we should add a lint/test in CI: metric label set must match allowlist (fail build).\n\nBenji Okafor: +1. we can add validation in policy service too: forbid config that tries to turn on unsafe label emission.\n\nAllison Grant: love it. also: dashboards should *not* encourage filtering by high-card dims. no freeform \"route contains\" on metric queries.\n\n"
+            }
+          ]
+        }
+      },
+      "fused_relevant_document_ranks": [
+        6
+      ],
+      "fused_top_10_doc_ids": [
+        "dsid_8caf8da7860d4037a7c7961c0499c27d",
+        "dsid_ef231eaa03234798a1474034d3bfbeb4",
+        "dsid_0f7de237f25e42c98c53c0924606161d",
+        "dsid_fbe7ee1526a140849be8395328000711",
+        "dsid_9dbe375c683442128ef0dd58a678831c",
+        "dsid_87ef890a0795443bb74815e8a6378405",
+        "dsid_cd4b89bdd82c4269aad4f0798b83ac48",
+        "dsid_6f10b578f17e4d8aa622302ff880659f",
+        "dsid_dfd74d5e8ae9428abc8e3e85a5aea593",
+        "dsid_169369179df247fb8d22813f0defc868"
+      ]
+    },
+    "source_aware_50": {
+      "question": "What metric label allowlist and caps did the SRE team decide for v1 shadow traffic metrics to prevent high-cardinality issues (including limits for route and experiment labels)?",
+      "question_type": "basic",
+      "expected_doc_ids": [
+        "dsid_87ef890a0795443bb74815e8a6378405"
+      ],
+      "branches": {
+        "dense": {
+          "relevant_chunk_ranks": [
+            2,
+            17,
+            20,
+            28,
+            34
+          ],
+          "evidence_chunks": [
+            {
+              "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+              "rank": 2,
+              "score": 0.80768543,
+              "chunk_index": 0,
+              "token_count": 370,
+              "title": "eng-sre",
+              "text": "Allison Grant: jumping in w/ quick cardinality risk review for shadow traffic dims before we bless ENG-5410 + dashboards. tl;dr: we need an explicit allowlist for *metrics* tags, everything else goes to events/logs only (sampled).\n\nSean Gallagher: +1. last time we shipped “just one more label” we paged ourselves for 2 days :)\n\nLogan Wright: agreed. i pulled the draft schema list from the shadow event PR and the dashboard mockups. some dims are fine for events, but Prom/OTel metrics need hard constraints.\n\nNadia Rahman: can we clarify “metrics” vs “event payload”? we’re planning: (a) shadow_pair event (control+shadow) into analytics store, (b) pre-agg metrics emitted from ingestion/scoring.\n\nAllison Grant: yep. this thread is about labels/dimensions on (b) pre-agg metrics (time series). event payload can be richer *if sampled* + retention is short.\n\nCaleb Johnson: i’ll paste the current proposed metric tags from observability review doc:\n- tenant_id\n- route\n- model_id_control\n- model_id_shadow\n- model_version_control\n- model_version_shadow\n- quant_profile\n- region\n- deployment_mode\n- prompt_id\n- request_fingerprint\n- rubric_version\n- metric_name\n- outcome\n- error_code\n\nSean Gallagher: :no_good: tenant_id + prompt_id + request_fingerprint are immediate “no” for metrics.\n\nMarcus Lin: +1 from security. request_fingerprint in particular is quasi-identifier. even hashed, it becomes a join key and also explodes cardinality.\n\n"
+            },
+            {
+              "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+              "rank": 17,
+              "score": 0.76010525,
+              "chunk_index": 2,
+              "token_count": 369,
+              "title": "eng-sre",
+              "text": "um) (bounded)\n- rubric_version (bounded)\n- metric_name (bounded set of v1 metrics)\n- outcome_class (success|refusal|format_error|timeout|server_error|canceled)\n\nSean Gallagher: route_id is only safe if we cap. some tenants create routes like candy.\n\nNadia Rahman: we can enforce: only emit route_id for top N routes by volume per tenant per window, else route_id=\"__other__\". already do similar for some API metrics.\n\nAllison Grant: great, that’s B) with guardrails.\n\nCaleb Johnson: what’s N? \n\nSean Gallagher: for beta i’d say N=50 per tenant per day, plus global cap. we can tune later but need a default that won’t torch us.\n\nLogan Wright: agree w/ N=50. also: drop route_id completely if route_count exceeds cap and the system is in “cardinality protection mode”.\n\nRavi Menon: for routing team, route_id in metrics is helpful. but ok with “other bucket” as long as events still have exact route_id.\n\nAllison Grant: events can keep exact route_id, sampled. metrics gets capped.\n\nSelene Huang: on experiment_id: for shadow experiments we might create a lot of short-lived experiments. metric label might still be ok if we cap active experiments per tenant.\n\nSean Gallagher: experiment_id is a classic “death by a thousand experiments”. i’d prefer: metrics roll up to rollout_id (canary) OR shadow_policy_id, not per-run experiment UUID.\n\nNadia Rahman: rollouts have rollout_id already. shadow experiments in console are “experiment” objects though.\n\n"
+            }
+          ]
+        },
+        "sparse": {
+          "relevant_chunk_ranks": [
+            12,
+            23,
+            38,
+            50
+          ],
+          "evidence_chunks": [
+            {
+              "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+              "rank": 12,
+              "score": 30.692158,
+              "chunk_index": 2,
+              "token_count": 369,
+              "title": "eng-sre",
+              "text": "um) (bounded)\n- rubric_version (bounded)\n- metric_name (bounded set of v1 metrics)\n- outcome_class (success|refusal|format_error|timeout|server_error|canceled)\n\nSean Gallagher: route_id is only safe if we cap. some tenants create routes like candy.\n\nNadia Rahman: we can enforce: only emit route_id for top N routes by volume per tenant per window, else route_id=\"__other__\". already do similar for some API metrics.\n\nAllison Grant: great, that’s B) with guardrails.\n\nCaleb Johnson: what’s N? \n\nSean Gallagher: for beta i’d say N=50 per tenant per day, plus global cap. we can tune later but need a default that won’t torch us.\n\nLogan Wright: agree w/ N=50. also: drop route_id completely if route_count exceeds cap and the system is in “cardinality protection mode”.\n\nRavi Menon: for routing team, route_id in metrics is helpful. but ok with “other bucket” as long as events still have exact route_id.\n\nAllison Grant: events can keep exact route_id, sampled. metrics gets capped.\n\nSelene Huang: on experiment_id: for shadow experiments we might create a lot of short-lived experiments. metric label might still be ok if we cap active experiments per tenant.\n\nSean Gallagher: experiment_id is a classic “death by a thousand experiments”. i’d prefer: metrics roll up to rollout_id (canary) OR shadow_policy_id, not per-run experiment UUID.\n\nNadia Rahman: rollouts have rollout_id already. shadow experiments in console are “experiment” objects though.\n\n"
+            },
+            {
+              "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+              "rank": 23,
+              "score": 27.538288,
+              "chunk_index": 5,
+              "token_count": 367,
+              "title": "eng-sre",
+              "text": ", events will have version.\n\nCaleb Johnson: token counts + latency are currently proposed as labels in a couple queries (like bucket=\"0-128\" etc). i assume we want explicit buckets rather than raw values.\n\nAllison Grant: yes. B) bucketed labels allowed:\n- prompt_tokens_bucket (0-128, 129-512, 513-2k, 2k+)\n- completion_tokens_bucket (same)\n- e2e_latency_bucket (if needed; but we already do histograms)\nBut generally prefer histograms/summary metrics not string buckets.\n\nSean Gallagher: +1. don’t invent new buckets unless we can justify. every bucket is a multiplier.\n\nLogan Wright: action items:\n1) i’ll update ADR + ENG-5410 acceptance criteria w/ explicit allowlist + caps.\n2) Nadia/Caleb: implement “cardinality protection mode” in emitter (route cap + experiment cap + global cap). if tripped, emit metric shadow_cardinality_dropped_total{reason=...}.\n3) Marcus: review event payload fields for quasi-identifiers (fingerprint/prompt_hash) + retention/redaction (separate doc).\n\nMarcus Lin: ack. and we should add a lint/test in CI: metric label set must match allowlist (fail build).\n\nBenji Okafor: +1. we can add validation in policy service too: forbid config that tries to turn on unsafe label emission.\n\nAllison Grant: love it. also: dashboards should *not* encourage filtering by high-card dims. no freeform \"route contains\" on metric queries.\n\n"
+            }
+          ]
+        }
+      },
+      "fused_relevant_document_ranks": [
+        6
+      ],
+      "fused_top_10_doc_ids": [
+        "dsid_8caf8da7860d4037a7c7961c0499c27d",
+        "dsid_ef231eaa03234798a1474034d3bfbeb4",
+        "dsid_0f7de237f25e42c98c53c0924606161d",
+        "dsid_fbe7ee1526a140849be8395328000711",
+        "dsid_9dbe375c683442128ef0dd58a678831c",
+        "dsid_87ef890a0795443bb74815e8a6378405",
+        "dsid_dfd74d5e8ae9428abc8e3e85a5aea593",
+        "dsid_169369179df247fb8d22813f0defc868",
+        "dsid_18e164be556c42c5923a1d096872333e",
+        "dsid_023da989e8d64c458d4e27a726105d2b"
+      ]
+    }
+  },
+  "qst_0087": {
+    "normalized_fixed": {
+      "question": "What default lookahead window did the new predictive headroom autoscaling design choose for forecasting future load on dedicated capacity?",
+      "question_type": "basic",
+      "expected_doc_ids": [
+        "dsid_d921e1d4282b45a7b4990e2366bedc05"
+      ],
+      "branches": {
+        "dense": {
+          "relevant_chunk_ranks": [
+            1,
+            4,
+            18
+          ],
+          "evidence_chunks": [
+            {
+              "doc_id": "dsid_d921e1d4282b45a7b4990e2366bedc05",
+              "rank": 1,
+              "score": 0.7648118,
+              "chunk_index": 0,
+              "token_count": 384,
+              "title": "Workload-forecast-based headroom controller for Dedicated capacity",
+              "text": "description:\nIntroduce a headroom controller that uses short-horizon workload forecasts to proactively provision and maintain throughput guarantees for Dedicated capacity. The controller combines forecasting, conservative step sizing, and circuit-breaker safety limits to reduce SLA violations and avoid oscillatory scale behavior during traffic spikes and diurnal patterns.\n\nbackground:\nCurrent autoscaler reacts to observed metrics (p95 latency, tokens/sec) and applies conservative steps with cooldowns. We observe two issues: (1) transient spikes cause reactive overprovisioning or missed SLOs before scaling completes, and (2) cost-inefficient oscillations when traffic rapidly changes. Several related tickets implemented safety envelopes and conservative stepping, but none incorporate predictive headroom. Customer complaints from three enterprise Dedicated tenants noted latency regressions during predictable marketing spikes.\n\nproposed_solution:\nBuild a lightweight forecasting module (exponential smoothing + seasonality detector) in the autoscaler service to predict 1-30min horizon throughput and tail latency proxies. Compute a headroom target: predicted_peak * safety_margin + min_capacity. Use an adaptive controller that translates headroom delta into scale actions with a PI-inspired controller, but capped by per-tenant hard limits and global fleet safety windows. Integrate a circuit-breaker that prevents scaling above emergency ceiling unless sustained over 2 minutes. Provide knobs: forecast_horizon, safety_margin_pct, max_step_percent, cooldown_s, and emergency_ceiling. Expose metrics and a dashboard and add canary rollout to 5% of Dedicated clusters.\n\ndecisions:\nUse single-model ETS (error-trend-seasonality) style forecasting implemented in Go for low latency and deterministic resource use\nForecast horizons: default 5 minutes; configurable up to "
+            },
+            {
+              "doc_id": "dsid_d921e1d4282b45a7b4990e2366bedc05",
+              "rank": 4,
+              "score": 0.7151626,
+              "chunk_index": 2,
+              "token_count": 384,
+              "title": "Workload-forecast-based headroom controller for Dedicated capacity",
+              "text": "forecast accuracy, step sizing boundaries, and circuit-breaker behavior - QA\nDashboard and alerting (predicted_peak, headroom, scale_decisions, circuit_breaker_events) - Observability\nConfluence design doc and rollout runbook - Asha\nCanary rollout to 5% of clusters and monitor SLOs for 72 hours - SRE\n\ncomments:\n2026-02-21 Miguel: spike analysis shows marketing events are highly seasonal; simple ETS yields 78% improvement in 5m peak prediction vs naive mean.\n2026-02-28 Asha: design doc posted https://confluence.redwood.ai/display/DED/Forecast-Headroom-Controller; please add review comments there.\n2026-03-03 PR opened: https://github.com/redwood-inference/autoscaler/pull/493 - initial ETS + controller impl\n2026-03-05 Design review (PM+SRE): agreed on 5m default horizon, emergency_ceiling default set to 2x committed capacity\n2026-03-08 QA: found an edge case when forecasting with zero-warmup series — added warm-start fallback to short moving-average\n2026-03-10 SRE: canary runbook uploaded https://runbooks.redwood.ai/dedicated-autoscale-canary; slated for 2026-03-18 start\n\nacceptance_criteria:\nAutoscaler can produce 5m and 15m forecasts with documented error bounds in test harness\nHeadroom controller produces deterministic scale_up/scale_down actions given synthetic traces and obeys safety envelopes\nNo regression in median latency for non-canary clusters during canary rollout (SLO: p95 < committed_slo + 5%)\nDashboard surfaces predicted_peak, headroom, controller_decision_reason, "
+            }
+          ]
+        },
+        "sparse": {
+          "relevant_chunk_ranks": [
+            9,
+            11,
+            12
+          ],
+          "evidence_chunks": [
+            {
+              "doc_id": "dsid_d921e1d4282b45a7b4990e2366bedc05",
+              "rank": 9,
+              "score": 25.93619,
+              "chunk_index": 2,
+              "token_count": 384,
+              "title": "Workload-forecast-based headroom controller for Dedicated capacity",
+              "text": "forecast accuracy, step sizing boundaries, and circuit-breaker behavior - QA\nDashboard and alerting (predicted_peak, headroom, scale_decisions, circuit_breaker_events) - Observability\nConfluence design doc and rollout runbook - Asha\nCanary rollout to 5% of clusters and monitor SLOs for 72 hours - SRE\n\ncomments:\n2026-02-21 Miguel: spike analysis shows marketing events are highly seasonal; simple ETS yields 78% improvement in 5m peak prediction vs naive mean.\n2026-02-28 Asha: design doc posted https://confluence.redwood.ai/display/DED/Forecast-Headroom-Controller; please add review comments there.\n2026-03-03 PR opened: https://github.com/redwood-inference/autoscaler/pull/493 - initial ETS + controller impl\n2026-03-05 Design review (PM+SRE): agreed on 5m default horizon, emergency_ceiling default set to 2x committed capacity\n2026-03-08 QA: found an edge case when forecasting with zero-warmup series — added warm-start fallback to short moving-average\n2026-03-10 SRE: canary runbook uploaded https://runbooks.redwood.ai/dedicated-autoscale-canary; slated for 2026-03-18 start\n\nacceptance_criteria:\nAutoscaler can produce 5m and 15m forecasts with documented error bounds in test harness\nHeadroom controller produces deterministic scale_up/scale_down actions given synthetic traces and obeys safety envelopes\nNo regression in median latency for non-canary clusters during canary rollout (SLO: p95 < committed_slo + 5%)\nDashboard surfaces predicted_peak, headroom, controller_decision_reason, "
+            },
+            {
+              "doc_id": "dsid_d921e1d4282b45a7b4990e2366bedc05",
+              "rank": 11,
+              "score": 25.453352,
+              "chunk_index": 0,
+              "token_count": 384,
+              "title": "Workload-forecast-based headroom controller for Dedicated capacity",
+              "text": "description:\nIntroduce a headroom controller that uses short-horizon workload forecasts to proactively provision and maintain throughput guarantees for Dedicated capacity. The controller combines forecasting, conservative step sizing, and circuit-breaker safety limits to reduce SLA violations and avoid oscillatory scale behavior during traffic spikes and diurnal patterns.\n\nbackground:\nCurrent autoscaler reacts to observed metrics (p95 latency, tokens/sec) and applies conservative steps with cooldowns. We observe two issues: (1) transient spikes cause reactive overprovisioning or missed SLOs before scaling completes, and (2) cost-inefficient oscillations when traffic rapidly changes. Several related tickets implemented safety envelopes and conservative stepping, but none incorporate predictive headroom. Customer complaints from three enterprise Dedicated tenants noted latency regressions during predictable marketing spikes.\n\nproposed_solution:\nBuild a lightweight forecasting module (exponential smoothing + seasonality detector) in the autoscaler service to predict 1-30min horizon throughput and tail latency proxies. Compute a headroom target: predicted_peak * safety_margin + min_capacity. Use an adaptive controller that translates headroom delta into scale actions with a PI-inspired controller, but capped by per-tenant hard limits and global fleet safety windows. Integrate a circuit-breaker that prevents scaling above emergency ceiling unless sustained over 2 minutes. Provide knobs: forecast_horizon, safety_margin_pct, max_step_percent, cooldown_s, and emergency_ceiling. Expose metrics and a dashboard and add canary rollout to 5% of Dedicated clusters.\n\ndecisions:\nUse single-model ETS (error-trend-seasonality) style forecasting implemented in Go for low latency and deterministic resource use\nForecast horizons: default 5 minutes; configurable up to "
+            }
+          ]
+        }
+      },
+      "fused_relevant_document_ranks": [
+        5
+      ],
+      "fused_top_10_doc_ids": [
+        "dsid_4414f2c1ea5e4311b7e5432bdca22659",
+        "dsid_39282485ab0447398ee1240ec99bd8a9",
+        "dsid_fe1e49b2072c4542970aad4f6c5fca99",
+        "dsid_71a7f30ca0844ee6bd3e94eead9c1e0f",
+        "dsid_d921e1d4282b45a7b4990e2366bedc05",
+        "dsid_a5deefac3ff54998bb9824602dfde66f",
+        "dsid_fbbc5abb28bc4f6eb80dc453b9564aa5",
+        "dsid_1a5d60cff2a54b8193e1c9385aa85ea6",
+        "dsid_619edd38e0ef453898cffd5e25fb90d6",
+        "dsid_cb365969da5f4fa19540eee2ef472eba"
+      ]
+    },
+    "source_aware_75": {
+      "question": "What default lookahead window did the new predictive headroom autoscaling design choose for forecasting future load on dedicated capacity?",
+      "question_type": "basic",
+      "expected_doc_ids": [
+        "dsid_d921e1d4282b45a7b4990e2366bedc05"
+      ],
+      "branches": {
+        "dense": {
+          "relevant_chunk_ranks": [
+            1,
+            27,
+            41,
+            45
+          ],
+          "evidence_chunks": [
+            {
+              "doc_id": "dsid_d921e1d4282b45a7b4990e2366bedc05",
+              "rank": 1,
+              "score": 0.7669232,
+              "chunk_index": 0,
+              "token_count": 339,
+              "title": "Workload-forecast-based headroom controller for Dedicated capacity",
+              "text": "description:\nIntroduce a headroom controller that uses short-horizon workload forecasts to proactively provision and maintain throughput guarantees for Dedicated capacity. The controller combines forecasting, conservative step sizing, and circuit-breaker safety limits to reduce SLA violations and avoid oscillatory scale behavior during traffic spikes and diurnal patterns.\n\nbackground:\nCurrent autoscaler reacts to observed metrics (p95 latency, tokens/sec) and applies conservative steps with cooldowns. We observe two issues: (1) transient spikes cause reactive overprovisioning or missed SLOs before scaling completes, and (2) cost-inefficient oscillations when traffic rapidly changes. Several related tickets implemented safety envelopes and conservative stepping, but none incorporate predictive headroom. Customer complaints from three enterprise Dedicated tenants noted latency regressions during predictable marketing spikes.\n\nproposed_solution:\nBuild a lightweight forecasting module (exponential smoothing + seasonality detector) in the autoscaler service to predict 1-30min horizon throughput and tail latency proxies. Compute a headroom target: predicted_peak * safety_margin + min_capacity. Use an adaptive controller that translates headroom delta into scale actions with a PI-inspired controller, but capped by per-tenant hard limits and global fleet safety windows. Integrate a circuit-breaker that prevents scaling above emergency ceiling unless sustained over 2 minutes. Provide knobs: forecast_horizon, safety_margin_pct, max_step_percent, cooldown_s, and emergency_ceiling. Expose metrics and a dashboard and add canary rollout to 5% of Dedicated clusters.\n\n"
+            },
+            {
+              "doc_id": "dsid_d921e1d4282b45a7b4990e2366bedc05",
+              "rank": 27,
+              "score": 0.68711644,
+              "chunk_index": 1,
+              "token_count": 304,
+              "title": "Workload-forecast-based headroom controller for Dedicated capacity",
+              "text": "knobs: forecast_horizon, safety_margin_pct, max_step_percent, cooldown_s, and emergency_ceiling. Expose metrics and a dashboard and add canary rollout to 5% of Dedicated clusters.\n\ndecisions:\nUse single-model ETS (error-trend-seasonality) style forecasting implemented in Go for low latency and deterministic resource use\nForecast horizons: default 5 minutes; configurable up to 30 minutes per project\nController algorithm: PI-inspired mapping of headroom delta to steps with exponential backoff on repeated failures\nSafety limits: per-tenant floor/ceiling plus a cross-tenant emergency ceiling enforced by fleet controller\nCircuit-breaker triggers require predicted headroom > emergency_ceiling OR observed sustained p95 breach for >120s\nNo immediate autoscale-down on short negative forecast spikes: require sustained 3x check intervals before reduction\n\ntradeoffs:\nForecasting reduces missed SLOs for predictable patterns but introduces risk if model overestimates — mitigated by hard emergency ceilings\nAdding forecasting increases autoscaler complexity and CPU usage; we chose simple ETS to minimize compute and maintenance burden\nLonger forecast horizons improve anticipation but increase false positives; default is conservative (5m) and configurable\nPI-style controller is easier to reason about than full RL or optimization but may be suboptimal for complex multi-tenant interactions\nCanary rollout and strict safety limits increase deployment time but are necessary to prevent fleet-wide regressions\n\n"
+            }
+          ]
+        },
+        "sparse": {
+          "relevant_chunk_ranks": [
+            11,
+            12,
+            24
+          ],
+          "evidence_chunks": [
+            {
+              "doc_id": "dsid_d921e1d4282b45a7b4990e2366bedc05",
+              "rank": 11,
+              "score": 24.161427,
+              "chunk_index": 2,
+              "token_count": 384,
+              "title": "Workload-forecast-based headroom controller for Dedicated capacity",
+              "text": "PI-style controller is easier to reason about than full RL or optimization but may be suboptimal for complex multi-tenant interactions\nCanary rollout and strict safety limits increase deployment time but are necessary to prevent fleet-wide regressions\n\ntasks:\nDesign forecasting API and storage for short-term series (in-memory ring buffer + optional TS write) - Miguel\nImplement ETS forecasting module in autoscaler core - Miguel\nImplement headroom-to-step mapping and PI-inspired controller - Miguel\nAdd per-tenant safety envelope enforcement and emergency ceiling in fleet orchestrator - Backend team\nUnit + integration tests for forecast accuracy, step sizing boundaries, and circuit-breaker behavior - QA\nDashboard and alerting (predicted_peak, headroom, scale_decisions, circuit_breaker_events) - Observability\nConfluence design doc and rollout runbook - Asha\nCanary rollout to 5% of clusters and monitor SLOs for 72 hours - SRE\n\ncomments:\n2026-02-21 Miguel: spike analysis shows marketing events are highly seasonal; simple ETS yields 78% improvement in 5m peak prediction vs naive mean.\n2026-02-28 Asha: design doc posted https://confluence.redwood.ai/display/DED/Forecast-Headroom-Controller; please add review comments there.\n2026-03-03 PR opened: https://github.com/redwood-inference/autoscaler/pull/493 - initial ETS + controller impl\n2026-03-05 Design review (PM+SRE): agreed on 5m default horizon, emergency_ceiling default set to 2x committed capacity\n2026-03-08 QA: found an edge case when forecasting with zero-warmup series — added warm-start fallback to short moving-average\n2026-03-10 SRE: "
+            },
+            {
+              "doc_id": "dsid_d921e1d4282b45a7b4990e2366bedc05",
+              "rank": 12,
+              "score": 23.489653,
+              "chunk_index": 0,
+              "token_count": 339,
+              "title": "Workload-forecast-based headroom controller for Dedicated capacity",
+              "text": "description:\nIntroduce a headroom controller that uses short-horizon workload forecasts to proactively provision and maintain throughput guarantees for Dedicated capacity. The controller combines forecasting, conservative step sizing, and circuit-breaker safety limits to reduce SLA violations and avoid oscillatory scale behavior during traffic spikes and diurnal patterns.\n\nbackground:\nCurrent autoscaler reacts to observed metrics (p95 latency, tokens/sec) and applies conservative steps with cooldowns. We observe two issues: (1) transient spikes cause reactive overprovisioning or missed SLOs before scaling completes, and (2) cost-inefficient oscillations when traffic rapidly changes. Several related tickets implemented safety envelopes and conservative stepping, but none incorporate predictive headroom. Customer complaints from three enterprise Dedicated tenants noted latency regressions during predictable marketing spikes.\n\nproposed_solution:\nBuild a lightweight forecasting module (exponential smoothing + seasonality detector) in the autoscaler service to predict 1-30min horizon throughput and tail latency proxies. Compute a headroom target: predicted_peak * safety_margin + min_capacity. Use an adaptive controller that translates headroom delta into scale actions with a PI-inspired controller, but capped by per-tenant hard limits and global fleet safety windows. Integrate a circuit-breaker that prevents scaling above emergency ceiling unless sustained over 2 minutes. Provide knobs: forecast_horizon, safety_margin_pct, max_step_percent, cooldown_s, and emergency_ceiling. Expose metrics and a dashboard and add canary rollout to 5% of Dedicated clusters.\n\n"
+            }
+          ]
+        }
+      },
+      "fused_relevant_document_ranks": [
+        8
+      ],
+      "fused_top_10_doc_ids": [
+        "dsid_39282485ab0447398ee1240ec99bd8a9",
+        "dsid_4414f2c1ea5e4311b7e5432bdca22659",
+        "dsid_71a7f30ca0844ee6bd3e94eead9c1e0f",
+        "dsid_fe1e49b2072c4542970aad4f6c5fca99",
+        "dsid_fbbc5abb28bc4f6eb80dc453b9564aa5",
+        "dsid_1a5d60cff2a54b8193e1c9385aa85ea6",
+        "dsid_a5deefac3ff54998bb9824602dfde66f",
+        "dsid_d921e1d4282b45a7b4990e2366bedc05",
+        "dsid_cb365969da5f4fa19540eee2ef472eba",
+        "dsid_619edd38e0ef453898cffd5e25fb90d6"
+      ]
+    },
+    "source_aware_50": {
+      "question": "What default lookahead window did the new predictive headroom autoscaling design choose for forecasting future load on dedicated capacity?",
+      "question_type": "basic",
+      "expected_doc_ids": [
+        "dsid_d921e1d4282b45a7b4990e2366bedc05"
+      ],
+      "branches": {
+        "dense": {
+          "relevant_chunk_ranks": [
+            1,
+            15,
+            38
+          ],
+          "evidence_chunks": [
+            {
+              "doc_id": "dsid_d921e1d4282b45a7b4990e2366bedc05",
+              "rank": 1,
+              "score": 0.7669232,
+              "chunk_index": 0,
+              "token_count": 339,
+              "title": "Workload-forecast-based headroom controller for Dedicated capacity",
+              "text": "description:\nIntroduce a headroom controller that uses short-horizon workload forecasts to proactively provision and maintain throughput guarantees for Dedicated capacity. The controller combines forecasting, conservative step sizing, and circuit-breaker safety limits to reduce SLA violations and avoid oscillatory scale behavior during traffic spikes and diurnal patterns.\n\nbackground:\nCurrent autoscaler reacts to observed metrics (p95 latency, tokens/sec) and applies conservative steps with cooldowns. We observe two issues: (1) transient spikes cause reactive overprovisioning or missed SLOs before scaling completes, and (2) cost-inefficient oscillations when traffic rapidly changes. Several related tickets implemented safety envelopes and conservative stepping, but none incorporate predictive headroom. Customer complaints from three enterprise Dedicated tenants noted latency regressions during predictable marketing spikes.\n\nproposed_solution:\nBuild a lightweight forecasting module (exponential smoothing + seasonality detector) in the autoscaler service to predict 1-30min horizon throughput and tail latency proxies. Compute a headroom target: predicted_peak * safety_margin + min_capacity. Use an adaptive controller that translates headroom delta into scale actions with a PI-inspired controller, but capped by per-tenant hard limits and global fleet safety windows. Integrate a circuit-breaker that prevents scaling above emergency ceiling unless sustained over 2 minutes. Provide knobs: forecast_horizon, safety_margin_pct, max_step_percent, cooldown_s, and emergency_ceiling. Expose metrics and a dashboard and add canary rollout to 5% of Dedicated clusters.\n\n"
+            },
+            {
+              "doc_id": "dsid_d921e1d4282b45a7b4990e2366bedc05",
+              "rank": 15,
+              "score": 0.7053463,
+              "chunk_index": 3,
+              "token_count": 384,
+              "title": "Workload-forecast-based headroom controller for Dedicated capacity",
+              "text": "peak, headroom, scale_decisions, circuit_breaker_events) - Observability\nConfluence design doc and rollout runbook - Asha\nCanary rollout to 5% of clusters and monitor SLOs for 72 hours - SRE\n\ncomments:\n2026-02-21 Miguel: spike analysis shows marketing events are highly seasonal; simple ETS yields 78% improvement in 5m peak prediction vs naive mean.\n2026-02-28 Asha: design doc posted https://confluence.redwood.ai/display/DED/Forecast-Headroom-Controller; please add review comments there.\n2026-03-03 PR opened: https://github.com/redwood-inference/autoscaler/pull/493 - initial ETS + controller impl\n2026-03-05 Design review (PM+SRE): agreed on 5m default horizon, emergency_ceiling default set to 2x committed capacity\n2026-03-08 QA: found an edge case when forecasting with zero-warmup series — added warm-start fallback to short moving-average\n2026-03-10 SRE: canary runbook uploaded https://runbooks.redwood.ai/dedicated-autoscale-canary; slated for 2026-03-18 start\n\nacceptance_criteria:\nAutoscaler can produce 5m and 15m forecasts with documented error bounds in test harness\nHeadroom controller produces deterministic scale_up/scale_down actions given synthetic traces and obeys safety envelopes\nNo regression in median latency for non-canary clusters during canary rollout (SLO: p95 < committed_slo + 5%)\nDashboard surfaces predicted_peak, headroom, controller_decision_reason, and circuit_breaker_events\nRunbook exists and automated rollback triggers if SLOs worsen beyond threshold during canary"
+            }
+          ]
+        },
+        "sparse": {
+          "relevant_chunk_ranks": [
+            7,
+            11,
+            23
+          ],
+          "evidence_chunks": [
+            {
+              "doc_id": "dsid_d921e1d4282b45a7b4990e2366bedc05",
+              "rank": 7,
+              "score": 25.243752,
+              "chunk_index": 3,
+              "token_count": 384,
+              "title": "Workload-forecast-based headroom controller for Dedicated capacity",
+              "text": "peak, headroom, scale_decisions, circuit_breaker_events) - Observability\nConfluence design doc and rollout runbook - Asha\nCanary rollout to 5% of clusters and monitor SLOs for 72 hours - SRE\n\ncomments:\n2026-02-21 Miguel: spike analysis shows marketing events are highly seasonal; simple ETS yields 78% improvement in 5m peak prediction vs naive mean.\n2026-02-28 Asha: design doc posted https://confluence.redwood.ai/display/DED/Forecast-Headroom-Controller; please add review comments there.\n2026-03-03 PR opened: https://github.com/redwood-inference/autoscaler/pull/493 - initial ETS + controller impl\n2026-03-05 Design review (PM+SRE): agreed on 5m default horizon, emergency_ceiling default set to 2x committed capacity\n2026-03-08 QA: found an edge case when forecasting with zero-warmup series — added warm-start fallback to short moving-average\n2026-03-10 SRE: canary runbook uploaded https://runbooks.redwood.ai/dedicated-autoscale-canary; slated for 2026-03-18 start\n\nacceptance_criteria:\nAutoscaler can produce 5m and 15m forecasts with documented error bounds in test harness\nHeadroom controller produces deterministic scale_up/scale_down actions given synthetic traces and obeys safety envelopes\nNo regression in median latency for non-canary clusters during canary rollout (SLO: p95 < committed_slo + 5%)\nDashboard surfaces predicted_peak, headroom, controller_decision_reason, and circuit_breaker_events\nRunbook exists and automated rollback triggers if SLOs worsen beyond threshold during canary"
+            },
+            {
+              "doc_id": "dsid_d921e1d4282b45a7b4990e2366bedc05",
+              "rank": 11,
+              "score": 23.451752,
+              "chunk_index": 0,
+              "token_count": 339,
+              "title": "Workload-forecast-based headroom controller for Dedicated capacity",
+              "text": "description:\nIntroduce a headroom controller that uses short-horizon workload forecasts to proactively provision and maintain throughput guarantees for Dedicated capacity. The controller combines forecasting, conservative step sizing, and circuit-breaker safety limits to reduce SLA violations and avoid oscillatory scale behavior during traffic spikes and diurnal patterns.\n\nbackground:\nCurrent autoscaler reacts to observed metrics (p95 latency, tokens/sec) and applies conservative steps with cooldowns. We observe two issues: (1) transient spikes cause reactive overprovisioning or missed SLOs before scaling completes, and (2) cost-inefficient oscillations when traffic rapidly changes. Several related tickets implemented safety envelopes and conservative stepping, but none incorporate predictive headroom. Customer complaints from three enterprise Dedicated tenants noted latency regressions during predictable marketing spikes.\n\nproposed_solution:\nBuild a lightweight forecasting module (exponential smoothing + seasonality detector) in the autoscaler service to predict 1-30min horizon throughput and tail latency proxies. Compute a headroom target: predicted_peak * safety_margin + min_capacity. Use an adaptive controller that translates headroom delta into scale actions with a PI-inspired controller, but capped by per-tenant hard limits and global fleet safety windows. Integrate a circuit-breaker that prevents scaling above emergency ceiling unless sustained over 2 minutes. Provide knobs: forecast_horizon, safety_margin_pct, max_step_percent, cooldown_s, and emergency_ceiling. Expose metrics and a dashboard and add canary rollout to 5% of Dedicated clusters.\n\n"
+            }
+          ]
+        }
+      },
+      "fused_relevant_document_ranks": [
+        7
+      ],
+      "fused_top_10_doc_ids": [
+        "dsid_4414f2c1ea5e4311b7e5432bdca22659",
+        "dsid_39282485ab0447398ee1240ec99bd8a9",
+        "dsid_71a7f30ca0844ee6bd3e94eead9c1e0f",
+        "dsid_fbbc5abb28bc4f6eb80dc453b9564aa5",
+        "dsid_fe1e49b2072c4542970aad4f6c5fca99",
+        "dsid_a5deefac3ff54998bb9824602dfde66f",
+        "dsid_d921e1d4282b45a7b4990e2366bedc05",
+        "dsid_1a5d60cff2a54b8193e1c9385aa85ea6",
+        "dsid_358c1b3cb2864ae89d397386bbefe471",
+        "dsid_cb365969da5f4fa19540eee2ef472eba"
+      ]
+    }
+  },
+  "qst_0173": {
+    "normalized_fixed": {
+      "question": "What maintenance window and expected downtime were planned for the rollout bringing up new dedicated GPU capacity nodes, including the canary and broader rollout dates?",
+      "question_type": "basic",
+      "expected_doc_ids": [
+        "dsid_0767a662eacd463aaf0935750dba509e"
+      ],
+      "branches": {
+        "dense": {
+          "relevant_chunk_ranks": [],
+          "evidence_chunks": []
+        },
+        "sparse": {
+          "relevant_chunk_ranks": [
+            2
+          ],
+          "evidence_chunks": [
+            {
+              "doc_id": "dsid_0767a662eacd463aaf0935750dba509e",
+              "rank": 2,
+              "score": 30.179691,
+              "chunk_index": 0,
+              "token_count": 384,
+              "title": "eng-infra",
+              "text": "Sanaa (infra PM): Quick heads-up — we're opening two new Dedicated capacity SKUs next week: H100-80GB NVL for high-throughput workloads and A10G-mid for lower-cost inference. Regions coming online: eu-west-3 (Paris) and ap-south-1 (Mumbai). Reservations open today for committed pools: https://redwood.internal/dedicated/reserve :rocket:\n\nJavier (capacity eng): Nice. Do we have rough perf/latency numbers vs existing A100 pools?\n\nSanaa (infra PM): Short answer: H100 ~2x throughput vs A100 for Llama2-13B at 2048 context in our internal harness. Latency similar on equivalent batch sizes. We'll publish the full perf matrix on the console by EOD.\n\nMei (sales): Can existing Dedicated customers swap capacity into these SKUs or is it new add-on only? Customers asking about migration path.\n\nSanaa (infra PM): It's opt-in. No forced migrations. Customers can request add-on pools or renew with H100-backed capacity. Support will help with any migration steps.\n\nPriya (support): I'll draft a KB + customer email template. Link to draft when ready.\n\nLuca (sre): Any maintenance window to bring these nodes up? Need to plan oncall.\n\nSanaa (infra PM): Minimal control-plane churn. We'll do a canary in us-west-2 this Friday 2024-04-26 02:00 UTC (short restarts for a subset of agents), then broad rollout Mon-Tue 2024-04-29/30. Expected downtimes: two ~5m rolling restarts (control plane agents"
+            }
+          ]
+        }
+      },
+      "fused_relevant_document_ranks": [
+        4
+      ],
+      "fused_top_10_doc_ids": [
+        "dsid_131c2606e0a94718b4aef714d6f25a3c",
+        "dsid_f2fffb98656c404f8c7ca592e1b4da1f",
+        "dsid_561779ba2aad48ce8ac96978cf5d204a",
+        "dsid_0767a662eacd463aaf0935750dba509e",
+        "dsid_b8cab075100f46b79f0b95f127f0d4b5",
+        "dsid_1b995f4acb1741a5aa45dfb414117610",
+        "dsid_12b2ff25a57a45bd8b3d8331bc8b2aa4",
+        "dsid_2aa582b5c6ba4905b8c240a1ba9bfd91",
+        "dsid_1c42f12b9fa54f34a389fb20713940a5",
+        "dsid_62ca8d3b551948e882dea53723435301"
+      ]
+    },
+    "source_aware_75": {
+      "question": "What maintenance window and expected downtime were planned for the rollout bringing up new dedicated GPU capacity nodes, including the canary and broader rollout dates?",
+      "question_type": "basic",
+      "expected_doc_ids": [
+        "dsid_0767a662eacd463aaf0935750dba509e"
+      ],
+      "branches": {
+        "dense": {
+          "relevant_chunk_ranks": [],
+          "evidence_chunks": []
+        },
+        "sparse": {
+          "relevant_chunk_ranks": [
+            3,
+            24
+          ],
+          "evidence_chunks": [
+            {
+              "doc_id": "dsid_0767a662eacd463aaf0935750dba509e",
+              "rank": 3,
+              "score": 28.306686,
+              "chunk_index": 1,
+              "token_count": 367,
+              "title": "eng-infra",
+              "text": "migration steps.\n\nPriya (support): I'll draft a KB + customer email template. Link to draft when ready.\n\nLuca (sre): Any maintenance window to bring these nodes up? Need to plan oncall.\n\nSanaa (infra PM): Minimal control-plane churn. We'll do a canary in us-west-2 this Friday 2024-04-26 02:00 UTC (short restarts for a subset of agents), then broad rollout Mon-Tue 2024-04-29/30. Expected downtimes: two ~5m rolling restarts (control plane agents), app plane unaffected. deploy-bot will post exact timing.\n\ndeploy-bot: Scheduled rollout created: Canary us-west-2 -> Broad rollouts 2024-04-29 to 2024-04-30. Release ref: go/release/1234.\n\nRajesh (platform): Heads-up for quota owners: new quota buckets and SKU codes will appear in the portal. If teams need increases for demos or GA customers, please request via quotas channel or the portal.\n\nJavier (capacity eng): SDK/CLI change needed: add eu-west-3 & ap-south-1 region identifiers and new sku codes (h100-nvl,a10g-mid). I'll send a PR today.\n\nMei (sales): Pricing? Customers expect delta vs A100.\n\nSanaa (infra PM): Committed rates will be posted on the pricing page later today. Ballpark: H100 committed ~15% discount vs on-demand H100 list; A10G-mid positioned for cost-sensitive inference. Exact numbers in the email + pricing doc.\n\n"
+            },
+            {
+              "doc_id": "dsid_0767a662eacd463aaf0935750dba509e",
+              "rank": 24,
+              "score": 22.185009,
+              "chunk_index": 0,
+              "token_count": 301,
+              "title": "eng-infra",
+              "text": "Sanaa (infra PM): Quick heads-up — we're opening two new Dedicated capacity SKUs next week: H100-80GB NVL for high-throughput workloads and A10G-mid for lower-cost inference. Regions coming online: eu-west-3 (Paris) and ap-south-1 (Mumbai). Reservations open today for committed pools: https://redwood.internal/dedicated/reserve :rocket:\n\nJavier (capacity eng): Nice. Do we have rough perf/latency numbers vs existing A100 pools?\n\nSanaa (infra PM): Short answer: H100 ~2x throughput vs A100 for Llama2-13B at 2048 context in our internal harness. Latency similar on equivalent batch sizes. We'll publish the full perf matrix on the console by EOD.\n\nMei (sales): Can existing Dedicated customers swap capacity into these SKUs or is it new add-on only? Customers asking about migration path.\n\nSanaa (infra PM): It's opt-in. No forced migrations. Customers can request add-on pools or renew with H100-backed capacity. Support will help with any migration steps.\n\nPriya (support): I'll draft a KB + customer email template. Link to draft when ready.\n\nLuca (sre): Any maintenance window to bring these nodes up? Need to plan oncall.\n\n"
+            }
+          ]
+        }
+      },
+      "fused_relevant_document_ranks": [
+        7
+      ],
+      "fused_top_10_doc_ids": [
+        "dsid_131c2606e0a94718b4aef714d6f25a3c",
+        "dsid_f2fffb98656c404f8c7ca592e1b4da1f",
+        "dsid_b8cab075100f46b79f0b95f127f0d4b5",
+        "dsid_6dc611282f9f4ee1a94aaf6adfb89351",
+        "dsid_561779ba2aad48ce8ac96978cf5d204a",
+        "dsid_0c504258cd0c432d898e6711fb90eaf6",
+        "dsid_0767a662eacd463aaf0935750dba509e",
+        "dsid_1c42f12b9fa54f34a389fb20713940a5",
+        "dsid_1b995f4acb1741a5aa45dfb414117610",
+        "dsid_12b2ff25a57a45bd8b3d8331bc8b2aa4"
+      ]
+    },
+    "source_aware_50": {
+      "question": "What maintenance window and expected downtime were planned for the rollout bringing up new dedicated GPU capacity nodes, including the canary and broader rollout dates?",
+      "question_type": "basic",
+      "expected_doc_ids": [
+        "dsid_0767a662eacd463aaf0935750dba509e"
+      ],
+      "branches": {
+        "dense": {
+          "relevant_chunk_ranks": [],
+          "evidence_chunks": []
+        },
+        "sparse": {
+          "relevant_chunk_ranks": [
+            3,
+            23
+          ],
+          "evidence_chunks": [
+            {
+              "doc_id": "dsid_0767a662eacd463aaf0935750dba509e",
+              "rank": 3,
+              "score": 28.154127,
+              "chunk_index": 1,
+              "token_count": 367,
+              "title": "eng-infra",
+              "text": "migration steps.\n\nPriya (support): I'll draft a KB + customer email template. Link to draft when ready.\n\nLuca (sre): Any maintenance window to bring these nodes up? Need to plan oncall.\n\nSanaa (infra PM): Minimal control-plane churn. We'll do a canary in us-west-2 this Friday 2024-04-26 02:00 UTC (short restarts for a subset of agents), then broad rollout Mon-Tue 2024-04-29/30. Expected downtimes: two ~5m rolling restarts (control plane agents), app plane unaffected. deploy-bot will post exact timing.\n\ndeploy-bot: Scheduled rollout created: Canary us-west-2 -> Broad rollouts 2024-04-29 to 2024-04-30. Release ref: go/release/1234.\n\nRajesh (platform): Heads-up for quota owners: new quota buckets and SKU codes will appear in the portal. If teams need increases for demos or GA customers, please request via quotas channel or the portal.\n\nJavier (capacity eng): SDK/CLI change needed: add eu-west-3 & ap-south-1 region identifiers and new sku codes (h100-nvl,a10g-mid). I'll send a PR today.\n\nMei (sales): Pricing? Customers expect delta vs A100.\n\nSanaa (infra PM): Committed rates will be posted on the pricing page later today. Ballpark: H100 committed ~15% discount vs on-demand H100 list; A10G-mid positioned for cost-sensitive inference. Exact numbers in the email + pricing doc.\n\n"
+            },
+            {
+              "doc_id": "dsid_0767a662eacd463aaf0935750dba509e",
+              "rank": 23,
+              "score": 22.163069,
+              "chunk_index": 0,
+              "token_count": 301,
+              "title": "eng-infra",
+              "text": "Sanaa (infra PM): Quick heads-up — we're opening two new Dedicated capacity SKUs next week: H100-80GB NVL for high-throughput workloads and A10G-mid for lower-cost inference. Regions coming online: eu-west-3 (Paris) and ap-south-1 (Mumbai). Reservations open today for committed pools: https://redwood.internal/dedicated/reserve :rocket:\n\nJavier (capacity eng): Nice. Do we have rough perf/latency numbers vs existing A100 pools?\n\nSanaa (infra PM): Short answer: H100 ~2x throughput vs A100 for Llama2-13B at 2048 context in our internal harness. Latency similar on equivalent batch sizes. We'll publish the full perf matrix on the console by EOD.\n\nMei (sales): Can existing Dedicated customers swap capacity into these SKUs or is it new add-on only? Customers asking about migration path.\n\nSanaa (infra PM): It's opt-in. No forced migrations. Customers can request add-on pools or renew with H100-backed capacity. Support will help with any migration steps.\n\nPriya (support): I'll draft a KB + customer email template. Link to draft when ready.\n\nLuca (sre): Any maintenance window to bring these nodes up? Need to plan oncall.\n\n"
+            }
+          ]
+        }
+      },
+      "fused_relevant_document_ranks": [
+        7
+      ],
+      "fused_top_10_doc_ids": [
+        "dsid_1c42f12b9fa54f34a389fb20713940a5",
+        "dsid_131c2606e0a94718b4aef714d6f25a3c",
+        "dsid_b8cab075100f46b79f0b95f127f0d4b5",
+        "dsid_f2fffb98656c404f8c7ca592e1b4da1f",
+        "dsid_561779ba2aad48ce8ac96978cf5d204a",
+        "dsid_0c504258cd0c432d898e6711fb90eaf6",
+        "dsid_0767a662eacd463aaf0935750dba509e",
+        "dsid_1b995f4acb1741a5aa45dfb414117610",
+        "dsid_12b2ff25a57a45bd8b3d8331bc8b2aa4",
+        "dsid_2aa582b5c6ba4905b8c240a1ba9bfd91"
+      ]
+    }
+  }
+}

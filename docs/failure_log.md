@@ -14,3 +14,4 @@ Supporting analysis:
 - [Corpus analysis](corpus_analysis.md)
 - [Corpus preparation](corpus_preparation.md)
 - [Baseline retrieval](baseline_retrieval.md)
+| Source-aware chunking reduced top-five hybrid recall | Ranking bottleneck; exact semantic and scoring causes vary by query | 27 of 28 regression instances retained or improved candidate evidence coverage | Retained normalized fixed chunking; preserved source-aware alternatives and evaluated ranking failure cases. |
