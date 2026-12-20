@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "experiment": "source_aware_chunking_analysis",
+  "base_commit": "f4a73fad525b642ce9c6076c0e8d0bb9e2678ff2",
+  "corpus_sha256": "fda503e12db52e211b26659e656822e09c77be1729af57bf40c2ac1a098933e7",
+  "reference_chunk_sha256": "55678bb533acd962ef6efaa658b7bd56c90d26ce47f04f26a0a1888d89729d39",
+  "reference_index_fingerprint": "fb881620122f492dbc2a5b34fb92b52ab86ffae48665f0361d206033f7eebb8c",
+  "records": 10000,
+  "thresholds": [
+    0.5,
+    0.75
+  ],
+  "implementation_sha256_lf": {
+    "src/enterprise_rag/ingestion/boundaries.py": "8cba42b7cd789917a84bedbb67ccfa8b889121597f9bec5598b88c9f952570cf",
+    "src/enterprise_rag/ingestion/chunking.py": "5591ec3120eefdb5489d0091819301922562aefb6a00e7bf3d4bdc860ae9dddf",
+    "src/enterprise_rag/ingestion/tokenizer.py": "9da6aae3816f7ba36c1c45a412936705cbb69f1ae4adfe294bcc8850c76a8203",
+    "scripts/analyze_chunking.py": "9779ab02e8aa27485c5a0c4c8619598af765a576726db0647b05c59f7f224233",
+    "scripts/build_index.py": "9fe27e564162dc50e557783319a74789718ecb8043b74b5893c7903ea73ebfaa",
+    "configs/source_aware.yaml": "f69e0b9a90d2ed41fd52346487f16f2027358d71b0095c539b3543f366e7bd9e",
+    "configs/source_aware_50.yaml": "f52e9a0261b057b31dfba19fba42cb41b5ff418ec1b00b17b21b0319cd0888e2"
+  },
+  "analysis_sha256": "4c9d7274789a042fb5cc8ff524851a0d73ccfd88f794bc551d4b373743518142",
+  "retrieval_evaluated": false,
+  "fixed_chunking_duration_measured": false
+}

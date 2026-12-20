@@ -1,0 +1,43 @@
+dataset:
+  id: onyx-dot-app/EnterpriseRAG-Bench
+  revision: 69916e31c68aa5963c00248fd7f0bc12d04fd235
+benchmark:
+  test_fraction: 0.3
+  seed: 42
+corpus:
+  size: 10000
+  related_count: 4000
+  seed: 42
+  lexical_index:
+    batch_size: 1000
+  mining:
+    top_k: 100
+    title_weight: 2.0
+    content_weight: 1.0
+embedding:
+  model_id: BAAI/bge-small-en-v1.5
+  revision: 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a
+  max_input_tokens: 512
+  dimension: 384
+  batch_size: 64
+  query_instruction: 'Represent this sentence for searching relevant passages: '
+chunking:
+  strategy: source_aware
+  content_field: content
+  chunk_size: 384
+  overlap: 48
+  metadata_max_tokens: 64
+  min_boundary_fraction: 0.5
+sparse:
+  model_id: Qdrant/bm25
+  k: 1.2
+  b: 0.75
+  language: english
+  token_max_length: 40
+  batch_size: 256
+qdrant:
+  dense_vector_name: dense
+  sparse_vector_name: sparse
+  batch_size: 128
+  timeout: 60
+  max_attempts: 3

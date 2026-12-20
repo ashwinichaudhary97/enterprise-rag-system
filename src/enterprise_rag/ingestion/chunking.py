@@ -6,6 +6,10 @@ from dataclasses import dataclass
 
 from tokenizers import Tokenizer
 
+from enterprise_rag.ingestion.boundaries import (
+    choose_window_end,
+    structural_boundaries,
+)
 from enterprise_rag.ingestion.tokenizer import count_tokens
 
 
@@ -45,8 +49,16 @@ def chunk_document(
     overlap: int = 48,
     max_input_tokens: int = 512,
     content_field: str = "raw_content",
+    strategy: str = "fixed",
+    min_boundary_fraction: float = 0.75,
 ) -> list[Chunk]:
     """Split a document into overlapping token-budgeted text segments."""
+    if strategy not in {"fixed", "source_aware"}:
+        raise ValueError("Unsupported chunking strategy")
+
+    if not 0 < min_boundary_fraction <= 1:
+        raise ValueError("Invalid minimum boundary fraction")
+
     if chunk_size <= 0:
         raise ValueError("chunk_size must be positive")
 
@@ -73,11 +85,28 @@ def chunk_document(
     if total_tokens == 0:
         raise ValueError("Document contains no encodable tokens")
 
+    boundaries = (
+        structural_boundaries(text, record["source_type"], offsets)
+        if strategy == "source_aware"
+        else ([], [])
+    )
+
     chunks = []
     start = 0
 
     while start < total_tokens:
         end = min(start + chunk_size, total_tokens)
+
+        if strategy == "source_aware":
+            end = choose_window_end(
+                start,
+                end,
+                total_tokens,
+                chunk_size,
+                overlap,
+                boundaries,
+                min_boundary_fraction,
+            )
 
         while end > start:
             char_start = 0 if start == 0 else offsets[start][0]

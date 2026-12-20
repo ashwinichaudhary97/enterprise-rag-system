@@ -59,8 +59,8 @@ def prepare_chunks(corpus_path, chunk_path, config):
     embedding = config["embedding"]
     chunking = config["chunking"]
 
-    if chunking["strategy"] != "fixed":
-        raise ValueError("Only fixed chunking is currently implemented")
+    if chunking["strategy"] not in {"fixed", "source_aware"}:
+        raise ValueError("Unsupported chunking strategy")
 
     tokenizer = load_tokenizer(
         embedding["model_id"],
@@ -84,6 +84,8 @@ def prepare_chunks(corpus_path, chunk_path, config):
                         overlap=chunking["overlap"],
                         max_input_tokens=embedding["max_input_tokens"],
                         content_field=chunking["content_field"],
+                        strategy=chunking["strategy"],
+                        min_boundary_fraction=chunking.get("min_boundary_fraction", 0.75),
                     )
 
                     rows.extend(asdict(chunk) for chunk in generated)
