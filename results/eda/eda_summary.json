@@ -1,0 +1,87 @@
+{
+  "analysis_limitations": [
+    "Normalization is an exploratory candidate policy.",
+    "Evidence coverage is measured at original ID level.",
+    "One annotated evidence ID has conflicting records.",
+    "Chunk estimates use fixed token windows.",
+    "Metadata and content token counts are measured separately.",
+    "Chunk estimates exclude unsupported metadata lengths.",
+    "Subset estimates use full-corpus average chunk counts.",
+    "Storage estimates include dense float32 vectors only."
+  ],
+  "chunk_estimates": [
+    {
+      "content_chunk_budget": 256,
+      "dense_vectors_gib": 4.410015106201172,
+      "estimated_full_corpus_chunks": 3082824,
+      "mean_chunks_per_record": 6.027297415133036,
+      "overlap": 32,
+      "records_estimated": 511477,
+      "unsupported_records": 484
+    },
+    {
+      "content_chunk_budget": 384,
+      "dense_vectors_gib": 3.0275073051452637,
+      "estimated_full_corpus_chunks": 2116381,
+      "mean_chunks_per_record": 4.137783321635186,
+      "overlap": 48,
+      "records_estimated": 511477,
+      "unsupported_records": 484
+    },
+    {
+      "content_chunk_budget": 480,
+      "dense_vectors_gib": 2.4415225982666016,
+      "estimated_full_corpus_chunks": 1706748,
+      "mean_chunks_per_record": 3.336900779507192,
+      "overlap": 50,
+      "records_estimated": 511477,
+      "unsupported_records": 484
+    }
+  ],
+  "dataset": {
+    "declared_license": "mit",
+    "id": "onyx-dot-app/EnterpriseRAG-Bench",
+    "revision": "69916e31c68aa5963c00248fd7f0bc12d04fd235"
+  },
+  "documents": {
+    "conflicting_ids": 4,
+    "invalid_records": 1,
+    "raw_records": 511962,
+    "sources": 9,
+    "unique_original_ids": 511957,
+    "usable_records": 511961
+  },
+  "evidence": {
+    "conflicting_evidence_ids": 1,
+    "found_original_ids": 722,
+    "questions_with_complete_evidence": 470,
+    "questions_with_evidence": 470,
+    "questions_without_annotated_evidence": 30,
+    "required_original_ids": 722,
+    "supporting_records": 723,
+    "total_questions": 500
+  },
+  "schema_version": 1,
+  "token_analysis": {
+    "estimated_over_limit_pct": 94.72303554372306,
+    "estimated_over_limit_records": 484945,
+    "maximum_metadata_tokens": 2971,
+    "mean_normalized_tokens": 1270.5576752916727,
+    "median_normalized_tokens": 1144.0,
+    "normalization_methods": {
+      "escaped_newlines": 112910,
+      "json_string_list": 19920,
+      "unchanged": 379131
+    },
+    "normalized_tokens": 650475978,
+    "raw_tokens": 682361206,
+    "reduction_pct": 4.672778540109444,
+    "tokens_saved": 31885228
+  },
+  "tokenizer": {
+    "max_sequence_length": 512,
+    "model": "BAAI/bge-small-en-v1.5",
+    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "special_tokens": 2
+  }
+}

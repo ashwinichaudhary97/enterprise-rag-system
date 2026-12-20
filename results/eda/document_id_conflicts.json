@@ -1,0 +1,81 @@
+{
+  "conflicting_evidence_ids": 1,
+  "conflicting_ids": 4,
+  "dataset_id": "onyx-dot-app/EnterpriseRAG-Bench",
+  "dataset_revision": "69916e31c68aa5963c00248fd7f0bc12d04fd235",
+  "records": [
+    {
+      "doc_id": "dsid_6df52fdb96ae4edcb76464738bca3340",
+      "required_evidence": true,
+      "versions": [
+        {
+          "content_chars": 4520,
+          "content_sha256": "89de02d53a7525cfeeeba0abf2a21709f5ff9cc3879021be551c01b709fd25ae",
+          "source_type": "jira",
+          "title": "Cleanup stale test instances and grant access for infra-eco team (archived volumes)"
+        },
+        {
+          "content_chars": 2755,
+          "content_sha256": "05f9208699d4084e814cbe20bc403d7d3540fc60cee57fc4f18c0ce078db19f1",
+          "source_type": "jira",
+          "title": "Cleanup stale test instances and grant access for infra-eco team"
+        }
+      ]
+    },
+    {
+      "doc_id": "dsid_8a0c5430bac64f8da21c2cee5a7f4df5",
+      "required_evidence": false,
+      "versions": [
+        {
+          "content_chars": 1534,
+          "content_sha256": "ec4e862fcf5acc27e88ac066bed451ace47cc294b924f36ba4a3b508e668a409",
+          "source_type": "confluence",
+          "title": "Signal Peak Logistics — Account Brief (Renewal + Expansion) — 2026-03-18"
+        },
+        {
+          "content_chars": 3645,
+          "content_sha256": "20cbc79fe1563c9630bf71a20a5aa8834308466d5e2f28a613346d139b48b2c2",
+          "source_type": "hubspot",
+          "title": "Signal Peak Logistics"
+        }
+      ]
+    },
+    {
+      "doc_id": "dsid_f292876dbb47462d85997383af306490",
+      "required_evidence": false,
+      "versions": [
+        {
+          "content_chars": 7052,
+          "content_sha256": "27e358f467743f647ffce474f6b663e601d415c826813d1d4578f890b5ad10f8",
+          "source_type": "confluence",
+          "title": "SDK docs triage: quick wins sprint plan (streaming tutorial + payments demo + docs lint CI)"
+        },
+        {
+          "content_chars": 4717,
+          "content_sha256": "2cc0e55fad937ee3948e17a80c53860adfc63338f06e889b990c69456be634e5",
+          "source_type": "google_drive",
+          "title": "SDK docs triage + quick wins sprint"
+        }
+      ]
+    },
+    {
+      "doc_id": "dsid_feb1e9063ebb4947bb4f935393c01f0f",
+      "required_evidence": false,
+      "versions": [
+        {
+          "content_chars": 8482,
+          "content_sha256": "f210c21a5e2f68a5a4bbd8fe407a07aaba882da957215a8a301afef00f2da690",
+          "source_type": "confluence",
+          "title": "Incident Review: API Gateway 5xx Surge During Autoscaler Warmup (2026-03-10, us-east-1)"
+        },
+        {
+          "content_chars": 5616,
+          "content_sha256": "bd0f9d11ee55d97df36b2c33ae0ab24d3341bd7c6bc3cdde2a0b647b8126be8f",
+          "source_type": "jira",
+          "title": "Evening 5xx surge: API gateway backlog + autoscaler slow-warm causing upstream runtime crashloop"
+        }
+      ]
+    }
+  ],
+  "schema_version": 1
+}

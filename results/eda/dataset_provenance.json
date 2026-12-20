@@ -1,0 +1,46 @@
+{
+  "analysis_environment": {
+    "huggingface_hub": "1.33.0",
+    "pyarrow": "23.0.1",
+    "python": "3.13.18"
+  },
+  "dataset": {
+    "declared_license": "mit",
+    "id": "onyx-dot-app/EnterpriseRAG-Bench",
+    "revision": "69916e31c68aa5963c00248fd7f0bc12d04fd235"
+  },
+  "files": [
+    {
+      "filename": "data/documents/test.parquet",
+      "remote_hash_verified": true,
+      "sha256": "6b0747bf160af9427b12101537d53056ac592ada9831c1a98ae01fa50a8d2a9f",
+      "size_bytes": 1409893131
+    },
+    {
+      "filename": "data/questions/test.parquet",
+      "remote_hash_verified": true,
+      "sha256": "e25066f4eff3843dd0f3df0d1348113471e072e75007ffe390a0aa83f2a80af2",
+      "size_bytes": 408737
+    }
+  ],
+  "parquet_metadata": {
+    "documents": {
+      "columns": 4,
+      "compressed_bytes": 1409889572,
+      "row_groups": 1,
+      "rows": 511962,
+      "schema": "doc_id: string\nsource_type: string\ntitle: string\ncontent: string",
+      "uncompressed_bytes": 2520034508
+    },
+    "questions": {
+      "columns": 7,
+      "compressed_bytes": 405270,
+      "row_groups": 1,
+      "rows": 500,
+      "schema": "question_id: string\nquestion_type: string\nsource_types: list<element: string>\n  child 0, element: string\nquestion: string\nexpected_doc_ids: list<element: string>\n  child 0, element: string\ngold_answer: string\nanswer_facts: list<element: string>\n  child 0, element: string",
+      "uncompressed_bytes": 682439
+    }
+  },
+  "project_commit": "76d34a0de28a96fbd9c568aa9e988299008bf720",
+  "schema_version": 1
+}

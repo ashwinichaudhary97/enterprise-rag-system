@@ -1,0 +1,10 @@
+,records,actual_newlines,escaped_newlines,escaped_only,json_string_list,json_other_list,json_object,json_string,json_parse_failed,code_fences
+confluence,5189,4319,1117,870,0,0,0,0,0,946
+fireflies,10173,9628,1583,537,0,0,0,0,29,1
+github,8052,7963,338,22,0,0,0,0,0,52
+gmail,121390,5432,116106,115947,19919,0,0,0,95128,58
+google_drive,25108,18147,7910,6946,0,0,0,0,14,90
+hubspot,15017,14687,624,119,0,0,0,0,204,0
+jira,6120,6113,396,2,0,0,0,0,0,19
+linear,35308,35271,805,32,0,0,0,0,2,20
+slack,285604,277119,17991,8355,1,0,1,0,52,209163

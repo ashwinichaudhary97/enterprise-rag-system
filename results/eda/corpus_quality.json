@@ -1,0 +1,47 @@
+{
+  "dataset_id": "onyx-dot-app/EnterpriseRAG-Bench",
+  "dataset_revision": "69916e31c68aa5963c00248fd7f0bc12d04fd235",
+  "duplicate_content_groups": 1352,
+  "found_evidence_ids": 722,
+  "missing_evidence_ids": [],
+  "quality_counts": {
+    "blank_content": 1,
+    "blank_title": 15,
+    "conflicting_id_records": 4,
+    "duplicate_id_records": 4,
+    "invalid_records": 1
+  },
+  "question_evidence_coverage": {
+    "complete_evidence": 470,
+    "no_annotated_evidence": 30
+  },
+  "raw_source_counts": {
+    "confluence": 5189,
+    "fireflies": 10173,
+    "github": 8052,
+    "gmail": 121390,
+    "google_drive": 25108,
+    "hubspot": 15017,
+    "jira": 6120,
+    "linear": 35308,
+    "slack": 285605
+  },
+  "redundant_exact_content_records": 1364,
+  "required_evidence_ids": 722,
+  "scanned_records": 511962,
+  "schema_version": 1,
+  "total_usable_content_bytes": 2473760459,
+  "unique_exact_contents": 510593,
+  "usable_source_counts": {
+    "confluence": 5189,
+    "fireflies": 10173,
+    "github": 8052,
+    "gmail": 121390,
+    "google_drive": 25107,
+    "hubspot": 15016,
+    "jira": 6118,
+    "linear": 35308,
+    "slack": 285604
+  },
+  "usable_unique_id_documents": 511957
+}
