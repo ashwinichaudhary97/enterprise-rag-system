@@ -41,3 +41,10 @@ sparse:
   language: english
   token_max_length: 40
   batch_size: 256
+
+qdrant:
+  dense_vector_name: dense
+  sparse_vector_name: sparse
+  batch_size: 128
+  timeout: 60
+  max_attempts: 3
