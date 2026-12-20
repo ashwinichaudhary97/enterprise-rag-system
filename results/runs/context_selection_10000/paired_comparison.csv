@@ -1,0 +1,7 @@
+configuration,delta_context_recall_pp,improved_questions,degraded_questions,unchanged_questions
+ranked_5,0.0,0,0,329
+unique_document_5,4.842475997491196,28,0,301
+limited_repetition_5,1.0612968591691996,7,0,322
+ranked_10,0.0,0,0,329
+unique_document_10,3.8056641096154773,27,0,302
+limited_repetition_10,1.6746272977276018,11,0,318
