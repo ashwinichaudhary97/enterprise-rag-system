@@ -6,6 +6,11 @@ Technical findings and evidence-driven engineering decisions.
 | --- | --- | --- | --- |
 | Conflicting document identities | Distinct records shared original document IDs | Four conflicting IDs, including a required evidence ID | Introduced deterministic record identities while preserving original benchmark IDs and document versions. |
 | Serialized email content | Email messages stored as JSON and Python string lists | 80,006 records matched conservative normalization rules | Implemented targeted normalization with raw content preservation. |
+| Cross-platform artifact hash mismatch | Git line-ending conversion altered hashed file bytes | Original SHA256 values recovered after restoring the expected line endings | Configured explicit Git attributes for manifests, lockfiles and benchmark artifacts. |
+| Dense retrieval underperformance | Unconfirmed | Dense Recall@5 of 56.20% versus BM25 at 71.31%; combined candidate recall of 93.35% | Retained BM25 as the strongest measured baseline and preserved both candidate rankings for controlled experiments. |
 
-Supporting analysis: [Corpus analysis](corpus_analysis.md) and
-[Corpus preparation](corpus_preparation.md).
+Supporting analysis:
+
+- [Corpus analysis](corpus_analysis.md)
+- [Corpus preparation](corpus_preparation.md)
+- [Baseline retrieval](baseline_retrieval.md)

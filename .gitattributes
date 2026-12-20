@@ -1,3 +1,4 @@
 uv.lock text eol=lf
 data/manifests/**/*.json text eol=lf
 data/manifests/**/*.csv -text !eol
+results/runs/** -text !eol
