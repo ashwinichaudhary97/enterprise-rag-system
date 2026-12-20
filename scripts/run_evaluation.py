@@ -1,4 +1,4 @@
-"""Evaluate dense and BM25 retrieval on the development split."""
+"""Evaluate retrieval on an explicitly selected benchmark split."""
 
 import argparse
 import json
@@ -51,6 +51,14 @@ def main():
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--top-k", type=int, default=50)
 
+    parser.add_argument("--partition", choices=["dev", "test"], default="dev")
+    parser.add_argument(
+        "--methods",
+        nargs="+",
+        choices=["dense", "sparse", "hybrid"],
+        default=["dense", "sparse"],
+    )
+
     args = parser.parse_args()
 
     if args.top_k < 50:
@@ -60,6 +68,17 @@ def main():
         raise FileExistsError(args.output_dir)
 
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+
+    retrieval = config.get("retrieval", {})
+
+    if "hybrid" in args.methods and retrieval["candidate_depth"] != args.top_k:
+        raise ValueError("Candidate depth configuration mismatch")
+
+    fusion = {
+        key: retrieval[key]
+        for key in ("dense_weight", "sparse_weight", "rrf_k")
+        if key in retrieval
+    }
 
     split = read_json(args.split)
     index = read_json(args.index_manifest)
@@ -103,6 +122,8 @@ def main():
     if dev_ids.intersection(test_ids):
         raise ValueError("Development/test overlap")
 
+    selected_ids = dev_ids if args.partition == "dev" else test_ids
+
     questions = sorted(
         (
             {
@@ -112,19 +133,20 @@ def main():
                 "expected_doc_ids": row["expected_doc_ids"],
             }
             for row in dataset
-            if row["question_id"] in dev_ids
+            if row["question_id"] in selected_ids
         ),
         key=lambda row: row["question_id"],
     )
 
-    if {row["question_id"] for row in questions} != dev_ids:
-        raise ValueError("Development question coverage mismatch")
+    if {row["question_id"] for row in questions} != selected_ids:
+        raise ValueError("Selected question coverage mismatch")
 
-    if len(questions) != len(dev_ids):
-        raise ValueError("Duplicate development questions")
+    if len(questions) != len(selected_ids):
+        raise ValueError("Duplicate selected questions")
 
-    print("Development questions:", len(questions))
-    print("Held-out questions excluded:", len(test_ids))
+    print("Benchmark partition:", args.partition)
+    print("Selected questions:", len(questions))
+    print("Excluded questions:", len(dev_ids | test_ids) - len(questions))
 
     dense = DenseEmbedder(
         **config["embedding"],
@@ -199,11 +221,16 @@ def main():
             top_k=args.top_k,
             dense_name=qdrant["dense_vector_name"],
             sparse_name=qdrant["sparse_vector_name"],
+            methods=args.methods,
+            fusion=fusion,
         )
 
         manifest = {
             "schema_version": 1,
-            "split": "dev",
+            "split": args.partition,
+            "methods": args.methods,
+            "fusion": fusion if "hybrid" in args.methods else None,
+            "config_sha256": sha256_file(args.config),
             "project_commit": subprocess.check_output(
                 ["git", "rev-parse", "HEAD"],
                 text=True,
@@ -236,7 +263,7 @@ def main():
         if result["status"] != "complete":
             raise RuntimeError("Benchmark contains unresolved technical errors")
 
-        print("Development benchmark: PASSED")
+        print("Retrieval benchmark: PASSED")
 
     finally:
         client.close()

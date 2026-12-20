@@ -11,6 +11,7 @@ from enterprise_rag.evaluation.metrics import (
     summarize_latency,
     unique_document_ranking,
 )
+from enterprise_rag.retrieval.hybrid import hybrid_search
 from enterprise_rag.retrieval.search import search
 
 
@@ -38,6 +39,8 @@ def run_benchmark(
     top_k=50,
     dense_name="dense",
     sparse_name="sparse",
+    methods=("dense", "sparse"),
+    fusion=None,
 ):
     """Run both branches and persist candidate rankings."""
     questions = list(questions)
@@ -53,7 +56,15 @@ def run_benchmark(
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=False)
 
-    methods = ("dense", "sparse")
+    methods = tuple(methods)
+
+    if not methods or len(set(methods)) != len(methods):
+        raise ValueError("Invalid benchmark methods")
+
+    if not set(methods).issubset({"dense", "sparse", "hybrid"}):
+        raise ValueError("Unsupported benchmark method")
+
+    fusion = fusion or {}
     metric_rows = {method: [] for method in methods}
     latencies = {method: [] for method in methods}
     errors = {method: 0 for method in methods}
@@ -84,17 +95,30 @@ def run_benchmark(
                 }
 
                 try:
-                    result = search(
-                        client,
-                        collection_name,
-                        question["question"],
-                        method=method,
-                        dense_embedder=dense_embedder,
-                        sparse_embedder=sparse_embedder,
-                        top_k=top_k,
-                        dense_name=dense_name,
-                        sparse_name=sparse_name,
-                    )
+                    common = {
+                        "dense_embedder": dense_embedder,
+                        "sparse_embedder": sparse_embedder,
+                        "top_k": top_k,
+                        "dense_name": dense_name,
+                        "sparse_name": sparse_name,
+                    }
+
+                    if method == "hybrid":
+                        result = hybrid_search(
+                            client,
+                            collection_name,
+                            question["question"],
+                            **common,
+                            **fusion,
+                        )
+                    else:
+                        result = search(
+                            client,
+                            collection_name,
+                            question["question"],
+                            method=method,
+                            **common,
+                        )
 
                     ranking = unique_document_ranking(hit.doc_id for hit in result.hits)
 
@@ -131,6 +155,10 @@ def run_benchmark(
                             ],
                         }
                     )
+
+                    if method == "hybrid":
+                        row["fusion_ms"] = result.fusion_ms
+                        candidate["fusion_ms"] = result.fusion_ms
 
                     latencies[method].append(result.total_ms)
 
