@@ -1,0 +1,16 @@
+reranker:
+  model_id: cross-encoder/ms-marco-MiniLM-L-6-v2
+  revision: 233902d25c440f23af6f7d6e94d2946bac0bee0a
+  max_input_tokens: 512
+  batch_size: 32
+  metadata_max_tokens: 64
+  include_title: true
+  include_source: true
+
+experiment:
+  dense_weight: 0.25
+  sparse_weight: 0.75
+  rrf_k: 60
+  candidate_depths:
+    - 20
+    - 50
