@@ -33,3 +33,11 @@ chunking:
   chunk_size: 384
   overlap: 48
   metadata_max_tokens: 64
+
+sparse:
+  model_id: Qdrant/bm25
+  k: 1.2
+  b: 0.75
+  language: english
+  token_max_length: 40
+  batch_size: 256
