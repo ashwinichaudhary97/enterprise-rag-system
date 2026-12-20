@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "experiment": "cached_rrf",
+  "split": "dev",
+  "corpus_records": 10000,
+  "total_questions": 350,
+  "evidence_bearing_questions": 329,
+  "candidate_depth_per_branch": 50,
+  "index_fingerprint": "8c130cc9dfa7aa5270e20d9c1d9f07add0abffc77e8da9459a786778397d90ff",
+  "candidate_cache_sha256": "b05373314095427ec012909e4acbc09a9b677d707178da1afa7fc7032c2b6fb8",
+  "baseline_manifest_sha256": "951035ce8245f503705f0e5f7f5627bdb2023a93fc75ff87fcbbcfcb53f4c4b6",
+  "fusion_source_sha256": "7d22cf732af40375b6ffd9a42c0a8157fdd4a03c7cecd2cda8aca4be8f314e1a",
+  "fusion_source_hash_line_endings": "LF",
+  "rank_constant": 60,
+  "fusion_level": "chunk",
+  "evaluation_level": "original_document",
+  "configurations": {
+    "dense": [
+      1.0,
+      0.0
+    ],
+    "bm25": [
+      0.0,
+      1.0
+    ],
+    "rrf_equal": [
+      0.5,
+      0.5
+    ],
+    "rrf_25_75": [
+      0.25,
+      0.75
+    ],
+    "rrf_10_90": [
+      0.1,
+      0.9
+    ]
+  },
+  "weight_order": [
+    "dense",
+    "sparse"
+  ],
+  "latency_measured": false,
+  "files": {
+    "per_question.csv": "285bc2a727b4766d20637fdea4304c8d07789c0bdc926e1fec6a40b598b89c55",
+    "retrieval_summary.csv": "78f09952797f5340535e3d2fee60a6a621081bc105dcbae9bb553ccc05183d76"
+  }
+}
