@@ -85,6 +85,8 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "datasets" },
+    { name = "huggingface-hub" },
+    { name = "pyarrow" },
     { name = "pyyaml" },
     { name = "scikit-learn" },
 ]
@@ -98,6 +100,8 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "datasets", specifier = ">=5.2.0" },
+    { name = "huggingface-hub", specifier = ">=2.8.0" },
+    { name = "pyarrow", specifier = ">=26.0.1" },
     { name = "pyyaml", specifier = ">=6.0.5" },
     { name = "scikit-learn", specifier = ">=1.9.1" },
 ]

@@ -5,3 +5,16 @@ dataset:
 benchmark:
   test_fraction: 0.3
   seed: 42
+
+corpus:
+  size: 10000
+  related_count: 4000
+  seed: 42
+
+  lexical_index:
+    batch_size: 1000
+
+  mining:
+    top_k: 100
+    title_weight: 2.0
+    content_weight: 1.0
