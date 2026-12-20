@@ -1,0 +1,114 @@
+{
+  "benchmark": {
+    "dev_questions": 350,
+    "required_document_ids": 722,
+    "test_questions": 150,
+    "total_questions": 500
+  },
+  "benchmark_split_sha256": "892e9c7a141b5e8535c9fabebb3d5a19955243af46bd2028f2ed3e0d07e99698",
+  "configuration": {
+    "lexical_index": {
+      "batch_size": 1000
+    },
+    "mining": {
+      "content_weight": 1.0,
+      "title_weight": 2.0,
+      "top_k": 100
+    },
+    "related_count": 4000,
+    "seed": 42,
+    "size": 10000
+  },
+  "corpus_statistics": {
+    "category_counts": {
+      "background": 5277,
+      "evidence": 723,
+      "related": 4000
+    },
+    "evidence_coverage": {
+      "complete": 470,
+      "missing": 0,
+      "no_annotated_evidence": 30,
+      "partial": 0
+    },
+    "files": {
+      "corpus.parquet": {
+        "sha256": "fda503e12db52e211b26659e656822e09c77be1729af57bf40c2ac1a098933e7",
+        "size_bytes": 48411471
+      },
+      "selected_records.csv": {
+        "sha256": "c44a5f5c21c28a1ab9cc4680bf4ba118eb9113bbaa6b2520fbcdba95e19d4a1a",
+        "size_bytes": 1968630
+      }
+    },
+    "normalization_counts": {
+      "json_email_list": 252,
+      "python_email_list": 977,
+      "unchanged": 8771
+    },
+    "records": 10000,
+    "source_counts": {
+      "confluence": 643,
+      "fireflies": 165,
+      "github": 316,
+      "gmail": 1832,
+      "google_drive": 998,
+      "hubspot": 431,
+      "jira": 538,
+      "linear": 1164,
+      "slack": 3913
+    },
+    "unique_document_ids": 9999
+  },
+  "dataset": {
+    "id": "onyx-dot-app/EnterpriseRAG-Bench",
+    "revision": "69916e31c68aa5963c00248fd7f0bc12d04fd235"
+  },
+  "environment": {
+    "huggingface_hub": "2.8.0",
+    "pyarrow": "26.0.1",
+    "python": "3.11.9",
+    "scikit_learn": "1.9.1",
+    "sqlite": "3.46.0"
+  },
+  "index_statistics": {
+    "conflicting_ids": 4,
+    "duplicate_count": 0,
+    "indexed_count": 511961,
+    "invalid_count": 1,
+    "normalization_counts": {
+      "json_email_list": 18522,
+      "python_email_list": 61484,
+      "unchanged": 431955
+    },
+    "scanned_count": 511962,
+    "source_counts": {
+      "confluence": 5189,
+      "fireflies": 10173,
+      "github": 8052,
+      "gmail": 121390,
+      "google_drive": 25108,
+      "hubspot": 15017,
+      "jira": 6120,
+      "linear": 35308,
+      "slack": 285604
+    },
+    "unique_document_ids": 511957
+  },
+  "project_commit": "2b5532a2a7b0749fc3680bc202f921b34b26de66",
+  "schema_version": 1,
+  "source_files": [
+    {
+      "filename": "data/documents/test.parquet",
+      "remote_hash_verified": true,
+      "sha256": "6b0747bf160af9427b12101537d53056ac592ada9831c1a98ae01fa50a8d2a9f",
+      "size_bytes": 1409893131
+    },
+    {
+      "filename": "data/questions/test.parquet",
+      "remote_hash_verified": true,
+      "sha256": "e25066f4eff3843dd0f3df0d1348113471e072e75007ffe390a0aa83f2a80af2",
+      "size_bytes": 408737
+    }
+  ]
+}
