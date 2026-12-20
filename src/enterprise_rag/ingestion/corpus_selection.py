@@ -1,22 +1,26 @@
-"""Collect benchmark evidence and sample enterprise documents."""
+"""Construct an evidence-aware subset of the enterprise corpus."""
 
 import random
-from collections import Counter
+import sqlite3
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
+from enterprise_rag.ingestion.bm25_mining import mine_related_records
+
 
 @dataclass
-class CorpusScan:
-    """Results of a complete source corpus scan."""
+class CorpusSelection:
+    """Selected record identities grouped by selection category."""
 
-    evidence: list[dict[str, Any]]
-    random_documents: list[dict[str, Any]]
-    source_counts: dict[str, int]
-    scanned_count: int
-    duplicate_count: int
-    invalid_count: int
+    evidence: list[str]
+    related: list[str]
+    background: list[str]
+
+    @property
+    def record_ids(self) -> list[str]:
+        """Return all selected record identities."""
+        return self.evidence + self.related + self.background
 
 
 def collect_required_ids(
@@ -26,78 +30,142 @@ def collect_required_ids(
     return {doc_id for question in questions for doc_id in (question["expected_doc_ids"] or [])}
 
 
-def scan_corpus(
-    documents: Iterable[dict[str, Any]],
+def collect_evidence_records(
+    connection: sqlite3.Connection,
     required_ids: set[str],
-    random_count: int,
+) -> list[str]:
+    """Collect every stored version of each required document."""
+    evidence = []
+    missing = []
+
+    for doc_id in sorted(required_ids):
+        rows = connection.execute(
+            """
+            SELECT record_id
+            FROM documents
+            WHERE doc_id = ?
+            ORDER BY record_id
+            """,
+            (doc_id,),
+        ).fetchall()
+
+        if not rows:
+            missing.append(doc_id)
+        else:
+            evidence.extend(row[0] for row in rows)
+
+    if missing:
+        raise ValueError(
+            f"Missing or unusable evidence: {len(missing)} documents. Example IDs: {missing[:5]}"
+        )
+
+    return evidence
+
+
+def sample_background_records(
+    connection: sqlite3.Connection,
+    excluded_ids: set[str],
+    count: int,
+    *,
     seed: int = 42,
-) -> CorpusScan:
-    """Collect required evidence and uniformly sample other documents."""
-    if random_count < 0:
-        raise ValueError("random_count must be non-negative")
+) -> list[str]:
+    """Uniformly sample eligible records with bounded memory."""
+    if count < 0:
+        raise ValueError("count must be non-negative")
+
+    if count == 0:
+        return []
 
     rng = random.Random(seed)
-
-    evidence = {}
     reservoir = []
-    seen_ids = set()
-    source_counts = Counter()
-
-    scanned_count = 0
-    duplicate_count = 0
-    invalid_count = 0
     eligible_count = 0
 
-    for document in documents:
-        scanned_count += 1
+    cursor = connection.execute("SELECT record_id FROM documents ORDER BY record_id")
 
-        doc_id = document["doc_id"]
-        content = document["content"]
-        source = document["source_type"]
+    try:
+        for (record_id,) in cursor:
+            if record_id in excluded_ids:
+                continue
 
-        if not doc_id or not content or not content.strip() or not source:
-            invalid_count += 1
-            continue
+            eligible_count += 1
 
-        if doc_id in seen_ids:
-            duplicate_count += 1
-            continue
+            if len(reservoir) < count:
+                reservoir.append(record_id)
+            else:
+                index = rng.randrange(eligible_count)
 
-        seen_ids.add(doc_id)
-        source_counts[source] += 1
+                if index < count:
+                    reservoir[index] = record_id
+    finally:
+        cursor.close()
 
-        if doc_id in required_ids:
-            evidence[doc_id] = document
-            continue
-
-        eligible_count += 1
-
-        if len(reservoir) < random_count:
-            reservoir.append(document)
-        elif random_count:
-            index = rng.randrange(eligible_count)
-
-            if index < random_count:
-                reservoir[index] = document
-
-    missing_ids = required_ids - evidence.keys()
-
-    if missing_ids:
-        examples = sorted(missing_ids)[:5]
+    if len(reservoir) != count:
         raise ValueError(
-            f"Missing or unusable evidence: {len(missing_ids)} documents. Example IDs: {examples}"
+            f"Requested {count} background records, but only {eligible_count} are available"
         )
 
-    if len(reservoir) < random_count:
-        raise ValueError(
-            f"Requested {random_count} random documents, but only {len(reservoir)} are available"
-        )
+    return sorted(reservoir)
 
-    return CorpusScan(
-        evidence=sorted(evidence.values(), key=lambda doc: doc["doc_id"]),
-        random_documents=sorted(reservoir, key=lambda doc: doc["doc_id"]),
-        source_counts=dict(sorted(source_counts.items())),
-        scanned_count=scanned_count,
-        duplicate_count=duplicate_count,
-        invalid_count=invalid_count,
+
+def select_corpus(
+    connection: sqlite3.Connection,
+    required_ids: set[str],
+    dev_questions: Iterable[dict[str, Any]],
+    *,
+    corpus_size: int,
+    related_count: int,
+    top_k: int = 100,
+    title_weight: float = 2.0,
+    content_weight: float = 1.0,
+    seed: int = 42,
+) -> CorpusSelection:
+    """Construct a deterministic evidence-aware corpus subset."""
+    if corpus_size <= 0:
+        raise ValueError("corpus_size must be positive")
+
+    if related_count < 0:
+        raise ValueError("related_count must be non-negative")
+
+    available_count = connection.execute("SELECT COUNT(*) FROM documents").fetchone()[0]
+
+    if corpus_size > available_count:
+        raise ValueError("Corpus size exceeds available records")
+
+    evidence = collect_evidence_records(connection, required_ids)
+
+    background_count = corpus_size - len(evidence) - related_count
+
+    if background_count < 0:
+        raise ValueError("Corpus size cannot accommodate evidence and related records")
+
+    related = mine_related_records(
+        connection,
+        dev_questions,
+        required_ids,
+        related_count,
+        top_k=top_k,
+        title_weight=title_weight,
+        content_weight=content_weight,
+        seed=seed,
     )
+
+    background = sample_background_records(
+        connection,
+        set(evidence) | set(related),
+        background_count,
+        seed=seed,
+    )
+
+    selection = CorpusSelection(
+        evidence=sorted(evidence),
+        related=sorted(related),
+        background=background,
+    )
+
+    if len(selection.record_ids) != corpus_size:
+        raise RuntimeError("Selected corpus size does not reconcile")
+
+    if len(set(selection.record_ids)) != corpus_size:
+        raise RuntimeError("Selected corpus contains duplicate records")
+
+    return selection
