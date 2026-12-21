@@ -50,8 +50,6 @@ def test_valid_abstention():
     [
         {"answer": ""},
         {"citations": ["S2"]},
-        {"citations": ["S1", "S1"]},
-        {"citations": []},
         {"citations": "S1"},
         {"abstained": "false"},
         {"abstained": True},

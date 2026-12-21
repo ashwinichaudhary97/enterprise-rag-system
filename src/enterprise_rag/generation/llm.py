@@ -64,19 +64,25 @@ def validate_answer(content: str, source_count: int) -> Answer:
     if not set(citations).issubset(allowed):
         raise InvalidGenerationError("Unknown citation identifier.")
 
-    if len(citations) != len(set(citations)):
-        raise InvalidGenerationError("Duplicate citation identifiers.")
+    # Inline references are authoritative. The redundant model-supplied
+    # citation list may omit or repeat otherwise valid source identifiers.
+    inline_citations = list(dict.fromkeys(re.findall(r"\[(S\d+)\]", answer)))
 
-    inline_citations = set(re.findall(r"\[(S\d+)\]", answer))
+    if not set(inline_citations).issubset(allowed):
+        raise InvalidGenerationError("Unknown inline citation identifier.")
 
-    if inline_citations != set(citations):
-        raise InvalidGenerationError("Inline citations do not match citation list.")
+    # Reject malformed citation groups rather than silently discard them.
+    for group in re.findall(r"\[([^\[\]]+)\]", answer):
+        if re.match(r"\s*S\d", group, flags=re.IGNORECASE) and not re.fullmatch(r"S\d+", group):
+            raise InvalidGenerationError("Malformed inline citation.")
 
-    if abstained and citations:
+    if abstained and (inline_citations or citations):
         raise InvalidGenerationError("Abstention must not contain citations.")
 
-    if not abstained and not citations:
+    if not abstained and not inline_citations:
         raise InvalidGenerationError("Supported answers require citations.")
+
+    citations = inline_citations
 
     return Answer(
         answer=answer.strip(),
