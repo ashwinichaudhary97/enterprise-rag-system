@@ -211,7 +211,10 @@ def answer_question(question, mode_label, source_types):
             llm_client=resources.llm,
             dense_embedder=(
                 SimpleNamespace(embed_queries=embed_queries_with_fallback)
-                if os.getenv("ENABLE_ZEROGPU", "false").lower() == "true"
+                if (
+                    os.getenv("ENABLE_ZEROGPU", "false").lower() == "true"
+                    and os.getenv("USE_GPU_EMBEDDING", "false").lower() == "true"
+                )
                 else resources.dense
             ),
             sparse_embedder=resources.sparse,
