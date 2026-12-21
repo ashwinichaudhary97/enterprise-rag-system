@@ -66,6 +66,28 @@ def reserve_request():
         _request_count += 1
 
 
+def gpu_task(function):
+    """Enable ZeroGPU allocation only in the hosted environment."""
+    if os.getenv("ENABLE_ZEROGPU", "false").lower() == "true":
+        import spaces
+
+        return spaces.GPU(duration=30)(function)
+
+    return function
+
+
+@gpu_task
+def embed_queries_gpu(queries):
+    """Run dense query inference within an allocated GPU session."""
+    dense = get_resources().dense
+    dense.model.to("cuda")
+
+    try:
+        return dense.embed_queries(queries)
+    finally:
+        dense.model.to("cpu")
+
+
 @lru_cache(maxsize=1)
 def get_resources():
     """Initialize shared models and clients on the first request."""
@@ -77,7 +99,11 @@ def get_resources():
 
     dense = DenseEmbedder(
         **index_config["embedding"],
-        device=os.getenv("EMBEDDING_DEVICE", "cpu"),
+        device=(
+            "cpu"
+            if os.getenv("ENABLE_ZEROGPU", "false").lower() == "true"
+            else os.getenv("EMBEDDING_DEVICE", "cpu")
+        ),
     )
 
     sparse = SparseEmbedder(
@@ -154,7 +180,11 @@ def answer_question(question, mode_label, source_types):
             mode=MODES[mode_label],
             qdrant_client=resources.qdrant,
             llm_client=resources.llm,
-            dense_embedder=resources.dense,
+            dense_embedder=(
+                SimpleNamespace(embed_queries=embed_queries_gpu)
+                if os.getenv("ENABLE_ZEROGPU", "false").lower() == "true"
+                else resources.dense
+            ),
             sparse_embedder=resources.sparse,
             tokenizer=resources.tokenizer,
             config=resources.config,
