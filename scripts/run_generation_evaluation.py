@@ -26,6 +26,7 @@ from enterprise_rag.indexing.sparse_embeddings import SparseEmbedder
 from enterprise_rag.ingestion.data_loader import load_questions
 from enterprise_rag.ingestion.dataset_preparation import sha256_file
 from enterprise_rag.ingestion.tokenizer import load_tokenizer
+from enterprise_rag.retrieval.reranking import CrossEncoderReranker
 from enterprise_rag.retrieval.search import search
 
 
@@ -252,6 +253,18 @@ def main():
     modes = ["baseline", "optimized"] if args.mode == "both" else [args.mode]
     experiments = [(mode, context_size) for mode in modes]
 
+    if config["context"].get("augmentation") is not None:
+        if modes != ["optimized"]:
+            parser.error("Context augmentation requires --mode optimized.")
+
+        preserve = config["context"]["augmentation"]["preserve_chunks"]
+
+        if type(preserve) is not int or not 0 < preserve < context_size:
+            parser.error("Invalid preserved context size.")
+
+        if "reranker" not in config:
+            parser.error("Missing reranker configuration.")
+
     if subprocess.check_output(
         ["git", "status", "--porcelain"],
         text=True,
@@ -344,6 +357,14 @@ def main():
         if sha256_file(path) != resource["sha256"]:
             raise ValueError("BM25 resource hash mismatch.")
 
+    reranker = None
+
+    if config["context"].get("augmentation") is not None:
+        reranker = CrossEncoderReranker(
+            **config["reranker"],
+            device=args.device,
+        )
+
     qdrant_config = optimized_config["qdrant"]
 
     qdrant = create_client(timeout=qdrant_config["timeout"])
@@ -421,6 +442,7 @@ def main():
             sparse_embedder=sparse,
             tokenizer=tokenizer,
             config=config,
+            reranker=reranker,
         )
 
         print(json.dumps(summary, indent=2))

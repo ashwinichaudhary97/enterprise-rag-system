@@ -4,10 +4,14 @@ import time
 from dataclasses import dataclass
 from typing import Literal
 
-from enterprise_rag.generation.context_builder import select_context
+from enterprise_rag.generation.context_builder import (
+    select_augmented_context,
+    select_context,
+)
 from enterprise_rag.generation.llm import GenerationResult, generate_answer
 from enterprise_rag.ingestion.chunking import Chunk, compute_chunk_id
 from enterprise_rag.retrieval.hybrid import HybridSearchResult, hybrid_search
+from enterprise_rag.retrieval.reranking import rerank_candidates
 from enterprise_rag.retrieval.search import SearchHit, SearchResult, search
 
 PipelineMode = Literal["baseline", "optimized"]
@@ -72,6 +76,7 @@ def run_pipeline(
     config: dict,
     max_chunks: int | None = None,
     source_types: list[str] | None = None,
+    reranker=None,
 ) -> PipelineResult:
     """Retrieve evidence, select context and generate a validated answer."""
     if not isinstance(question, str) or not question.strip():
@@ -129,13 +134,41 @@ def run_pipeline(
 
     candidates = [hit_to_chunk(hit, tokenizer) for hit in retrieval.hits]
 
-    selected = select_context(
-        candidates,
-        max_chunks=chunk_limit,
-        max_tokens=token_budget,
-        strategy=context_config["strategy"],
-        max_chunks_per_document=context_config.get("max_chunks_per_document"),
-    )
+    augmentation = context_config.get("augmentation")
+
+    if augmentation is not None:
+        if mode != "optimized" or reranker is None:
+            raise ValueError("Context augmentation requires optimized mode and a reranker.")
+
+        if context_config["strategy"] != "limited_repetition":
+            raise ValueError("Context augmentation requires limited_repetition.")
+
+        scores = reranker.score(question, candidates)
+
+        ranked_ids = rerank_candidates(
+            [chunk.chunk_id for chunk in candidates],
+            scores,
+            depth=max(1, len(candidates)),
+        )
+
+        chunks_by_id = {chunk.chunk_id: chunk for chunk in candidates}
+
+        selected = select_augmented_context(
+            candidates,
+            [chunks_by_id[chunk_id] for chunk_id in ranked_ids],
+            preserve_chunks=augmentation["preserve_chunks"],
+            max_chunks=chunk_limit,
+            max_tokens=token_budget,
+            max_chunks_per_document=context_config["max_chunks_per_document"],
+        )
+    else:
+        selected = select_context(
+            candidates,
+            max_chunks=chunk_limit,
+            max_tokens=token_budget,
+            strategy=context_config["strategy"],
+            max_chunks_per_document=context_config.get("max_chunks_per_document"),
+        )
 
     hits_by_chunk = {
         chunk.chunk_id: hit

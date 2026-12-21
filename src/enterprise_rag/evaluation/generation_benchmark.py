@@ -88,6 +88,7 @@ def run_generation_benchmark(
     sparse_embedder,
     tokenizer,
     config,
+    reranker=None,
 ):
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -122,6 +123,7 @@ def run_generation_benchmark(
                         tokenizer=tokenizer,
                         config=config,
                         max_chunks=max_chunks,
+                        **({"reranker": reranker} if reranker is not None else {}),
                     )
                 except (BadRequestError, InvalidGenerationError) as exc:
                     record_request_failure(request_failure_path, failures, key, "generation", exc)

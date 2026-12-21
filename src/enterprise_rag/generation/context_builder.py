@@ -71,3 +71,33 @@ def select_context(
         used_tokens += chunk.token_count
 
     return selected
+
+
+def select_augmented_context(
+    candidates: Sequence[Chunk],
+    reranked_candidates: Sequence[Chunk],
+    *,
+    preserve_chunks: int,
+    max_chunks: int,
+    max_tokens: int,
+    max_chunks_per_document: int,
+) -> list[Chunk]:
+    """Preserve hybrid context and fill remaining slots with reranked evidence."""
+    if type(preserve_chunks) is not int or not 0 < preserve_chunks < max_chunks:
+        raise ValueError("Preserved chunk count must be between zero and context size.")
+
+    original = select_context(
+        candidates,
+        max_chunks=max_chunks,
+        max_tokens=max_tokens,
+        strategy="limited_repetition",
+        max_chunks_per_document=max_chunks_per_document,
+    )
+
+    return select_context(
+        original[:preserve_chunks] + list(reranked_candidates),
+        max_chunks=max_chunks,
+        max_tokens=max_tokens,
+        strategy="limited_repetition",
+        max_chunks_per_document=max_chunks_per_document,
+    )
