@@ -15,6 +15,7 @@ def select_context(
     max_chunks: int = 5,
     max_tokens: int | None = None,
     strategy: Strategy = "limited_repetition",
+    max_chunks_per_document: int | None = None,
 ) -> list[Chunk]:
     """Select context while preserving the original relevance order."""
     if max_chunks <= 0:
@@ -32,7 +33,16 @@ def select_context(
     if strategy not in limits:
         raise ValueError(f"Unknown selection strategy: {strategy}")
 
-    document_limit = limits[strategy]
+    if max_chunks_per_document is not None:
+        if type(max_chunks_per_document) is not int or max_chunks_per_document <= 0:
+            raise ValueError("Document chunk limit must be a positive integer.")
+
+        if strategy != "limited_repetition":
+            raise ValueError("Custom document limit requires limited_repetition.")
+
+    document_limit = (
+        limits[strategy] if max_chunks_per_document is None else max_chunks_per_document
+    )
 
     selected = []
     document_counts = Counter()

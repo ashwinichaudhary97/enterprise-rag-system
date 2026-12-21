@@ -48,7 +48,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--budget-usd", type=float, required=True)
     parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--context-size", type=int, choices=[5, 10])
+    parser.add_argument("--context-size", type=int, choices=[5, 10, 15, 20])
     parser.add_argument("--pilot-size", type=int, default=20)
 
     parser.add_argument(
@@ -103,7 +103,18 @@ def main():
         help="Exclude questions from a previous held-out evaluation.",
     )
 
+    parser.add_argument(
+        "--question-ids-file",
+        type=Path,
+        help="Explicit question IDs for development optimization.",
+    )
+
     args = parser.parse_args()
+
+    if args.question_ids_file is not None and (
+        args.test_size is not None or args.exclude_manifest is not None
+    ):
+        parser.error("Explicit question selection cannot be combined with sampling or exclusion.")
 
     if args.test_size is not None:
         if args.partition != "test":
@@ -160,6 +171,26 @@ def main():
 
     selected_ids = set(split["splits"][args.partition])
 
+    if args.question_ids_file is not None:
+        requested = read_json(args.question_ids_file)
+
+        if (
+            not isinstance(requested, list)
+            or not requested
+            or not all(isinstance(qid, str) for qid in requested)
+        ):
+            raise ValueError("Question IDs must be a non-empty list of strings.")
+
+        requested_ids = set(requested)
+
+        if len(requested_ids) != len(requested):
+            raise ValueError("Duplicate requested question IDs.")
+
+        if not requested_ids <= selected_ids:
+            raise ValueError("Requested questions are outside the source partition.")
+
+        selected_ids = requested_ids
+
     if args.exclude_manifest is not None:
         if args.partition != "test" or args.test_size is not None:
             parser.error("--exclude-manifest requires the full test partition.")
@@ -199,7 +230,7 @@ def main():
     ):
         raise ValueError("Question coverage mismatch.")
 
-    if args.partition == "dev":
+    if args.partition == "dev" and args.question_ids_file is None:
         questions = select_pilot(
             questions,
             size=args.pilot_size,
@@ -230,6 +261,14 @@ def main():
     manifest = {
         "schema_version": 1,
         "partition": args.partition,
+        "evaluation_purpose": (
+            "development_optimization"
+            if args.question_ids_file is not None or args.partition == "dev"
+            else "heldout_evaluation"
+        ),
+        "question_ids_file_sha256": (
+            sha256_file(args.question_ids_file) if args.question_ids_file is not None else None
+        ),
         "question_ids": [row["question_id"] for row in questions],
         "experiments": [list(experiment) for experiment in experiments],
         "project_commit": subprocess.check_output(
