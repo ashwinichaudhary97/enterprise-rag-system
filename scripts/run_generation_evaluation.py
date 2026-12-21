@@ -96,6 +96,13 @@ def main():
         default="both",
     )
 
+    parser.add_argument(
+        "--exclude-manifest",
+        type=Path,
+        default=None,
+        help="Exclude questions from a previous held-out evaluation.",
+    )
+
     args = parser.parse_args()
 
     if args.test_size is not None:
@@ -153,6 +160,34 @@ def main():
 
     selected_ids = set(split["splits"][args.partition])
 
+    if args.exclude_manifest is not None:
+        if args.partition != "test" or args.test_size is not None:
+            parser.error("--exclude-manifest requires the full test partition.")
+
+        previous = read_json(args.exclude_manifest)
+
+        if previous["partition"] != "test":
+            raise ValueError("Excluded manifest must use the test partition.")
+
+        if previous["split_sha256"] != sha256_file(args.split):
+            raise ValueError("Excluded manifest split mismatch.")
+
+        excluded_ids = set(previous["question_ids"])
+
+        if len(excluded_ids) != len(previous["question_ids"]):
+            raise ValueError("Duplicate excluded question IDs.")
+
+        if not excluded_ids or not excluded_ids <= selected_ids:
+            raise ValueError("Invalid excluded question IDs.")
+
+        selected_ids -= excluded_ids
+
+        if not selected_ids:
+            raise ValueError("No remaining held-out questions.")
+
+        print("Excluded questions:", len(excluded_ids))
+        print("Remaining questions:", len(selected_ids))
+
     questions = sorted(
         [dict(row) for row in dataset if row["question_id"] in selected_ids],
         key=lambda row: row["question_id"],
@@ -209,6 +244,9 @@ def main():
         "optimized_verification_sha256": sha256_file(args.optimized_verification),
         "device": args.device,
         "source_filter": None,
+        "excluded_manifest_sha256": (
+            sha256_file(args.exclude_manifest) if args.exclude_manifest is not None else None
+        ),
     }
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
