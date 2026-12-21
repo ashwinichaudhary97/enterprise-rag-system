@@ -79,10 +79,12 @@ def validate_answer(content: str, source_count: int) -> Answer:
     if abstained and (inline_citations or citations):
         raise InvalidGenerationError("Abstention must not contain citations.")
 
-    if not abstained and not inline_citations:
-        raise InvalidGenerationError("Supported answers require citations.")
+    # Prefer claim-level references when present; otherwise retain
+    # the validated answer-level source references supplied by the model.
+    citations = inline_citations or list(dict.fromkeys(citations))
 
-    citations = inline_citations
+    if not abstained and not citations:
+        raise InvalidGenerationError("Supported answers require citations.")
 
     return Answer(
         answer=answer.strip(),

@@ -36,8 +36,15 @@ Evaluate these dimensions independently:
    Do not count a simple statement of insufficient evidence as a factual claim.
 
 4. Citation support:
-   Count associations between factual claims and their cited sources.
-   Count associations where the cited source supports the associated claim.
+   For inline citations, evaluate each claim-source association.
+   For answer-level citations, evaluate each listed source against the answer.
+   An answer-level citation is supported if the source supports at least
+   one substantive factual claim in the answer.
+   Count evaluated associations or answer-level references as total links.
+   Count supported links separately.
+   Do not count the same reference twice across both formats.
+   Missing inline citations alone do not make a source unsupported.
+   Evaluate unsupported factual claims separately under faithfulness.
 
 5. Abstention appropriateness:
    Determine whether abstaining or providing an answer was appropriate

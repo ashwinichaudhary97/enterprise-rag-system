@@ -54,7 +54,6 @@ def test_valid_abstention():
         {"abstained": "false"},
         {"abstained": True},
         {"answer": "March 15 [S2]."},
-        {"answer": "March 15."},
         {"unexpected": "field"},
     ],
 )
