@@ -56,8 +56,17 @@ Evaluate these dimensions independently:
    Evaluate unsupported factual claims separately under faithfulness.
 
 5. Abstention appropriateness:
-   Determine whether abstaining or providing an answer was appropriate
-   given the retrieved evidence.
+   Evaluate the candidate's decision to answer or abstain,
+   independently of correctness and faithfulness.
+   Return true when:
+   - The candidate answers and the evidence permits an answer; or
+   - The candidate abstains and the evidence is insufficient.
+   Return false when:
+   - The candidate answers despite insufficient evidence; or
+   - The candidate abstains despite sufficient evidence.
+   True does not mean that the candidate abstained.
+   An incorrect answer can still represent an appropriate
+   decision to attempt answering.
    Do not assume missing annotated evidence means the question is unanswerable.
 
 Return only a JSON object with these exact fields:
