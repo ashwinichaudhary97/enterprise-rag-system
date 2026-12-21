@@ -152,18 +152,12 @@ def main():
             seed=42,
         )
 
-        experiments = [
-            ("optimized", 5),
-            ("optimized", 10),
-        ]
-    else:
-        if args.context_size is None:
-            raise ValueError("Held-out context size must be frozen.")
+    context_size = args.context_size or config["context"]["max_chunks"]
 
-        experiments = [
-            ("baseline", args.context_size),
-            ("optimized", args.context_size),
-        ]
+    experiments = [
+        ("baseline", context_size),
+        ("optimized", context_size),
+    ]
 
     if subprocess.check_output(
         ["git", "status", "--porcelain"],
