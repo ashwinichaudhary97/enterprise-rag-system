@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 import gradio as gr
 import yaml
+from openai import APIConnectionError, APIStatusError
 
 from enterprise_rag.generation.llm import create_llm_client
 from enterprise_rag.indexing.qdrant_index import create_client
@@ -61,9 +62,10 @@ def reserve_request():
             _request_count = 0
 
         if _request_count >= DAILY_LIMIT:
-            raise gr.Error("Daily demo limit reached. Please try again tomorrow.")
+            return False
 
         _request_count += 1
+        return True
 
 
 def gpu_task(function):
@@ -155,22 +157,35 @@ def evidence_text(sources):
     return "\n\n" + ("\n\n" + "-" * 60 + "\n\n").join(sections)
 
 
+def failed_response(message):
+    """Clear result fields after an unsuccessful request."""
+    return (
+        "",
+        message,
+        "",
+        "No metrics available for this request.",
+        [],
+        "",
+    )
+
+
 def answer_question(question, mode_label, source_types):
     question = (question or "").strip()
 
     if not question:
-        raise gr.Error("Enter a question.")
+        return failed_response("Enter a question.")
 
     if len(question) > MAX_QUESTION_LENGTH:
-        raise gr.Error("Question must contain at most 1000 characters.")
+        return failed_response("Question must contain at most 1000 characters.")
 
     if mode_label not in MODES:
-        raise gr.Error("Invalid retrieval mode.")
+        return failed_response("Invalid retrieval mode.")
 
     if any(source not in SOURCE_TYPES for source in (source_types or [])):
-        raise gr.Error("Invalid source filter.")
+        return failed_response("Invalid source filter.")
 
-    reserve_request()
+    if not reserve_request():
+        return failed_response("Daily demo limit reached. Please try again tomorrow.")
 
     try:
         resources = get_resources()
@@ -191,9 +206,32 @@ def answer_question(question, mode_label, source_types):
             source_types=source_types or None,
         )
 
+    except APIStatusError as exc:
+        LOGGER.warning("Provider request failed: HTTP %s", exc.status_code)
+
+        if exc.code == "content_blocked":
+            return failed_response(
+                "The AI provider declined this request. Please try a different question."
+            )
+
+        if exc.status_code == 429:
+            return failed_response(
+                "The AI provider is rate limited. Please wait before trying again."
+            )
+
+        return failed_response(
+            "The AI provider could not complete this request. Please try again later."
+        )
+
+    except APIConnectionError:
+        LOGGER.warning("AI provider connection failed.")
+        return failed_response(
+            "The AI provider is temporarily unavailable. Please try again later."
+        )
+
     except Exception as exc:  # noqa: BLE001
         LOGGER.error("Pipeline failed: %s", type(exc).__name__)
-        raise gr.Error("The request could not be completed. Please try again later.") from None
+        return failed_response("The request could not be completed. Please try again later.")
 
     generation = result.generation
     answer = generation.answer
@@ -289,8 +327,11 @@ def build_app():
     with gr.Blocks(title="Enterprise RAG System") as demo:
         gr.Markdown(
             "# Enterprise RAG System\n"
-            "Grounded question answering across 10,000 enterprise records "
-            "from nine source types."
+            "Retrieval-augmented generation across 10,000 enterprise records "
+            "from nine source types. Compare dense and hybrid retrieval, "
+            "inspect supporting evidence, and explore measured retrieval performance.\n\n"
+            "[GitHub repository](https://github.com/ashwinichaudhary97/"
+            "enterprise-rag-system)"
         )
 
         with gr.Tab("Ask AI"):
@@ -323,8 +364,21 @@ def build_app():
                                 (
                                     "What was the high-percentile latency concern "
                                     "reported after a smoke test of about 50 "
-                                    "concurrent streaming chat sessions for "
-                                    "Satellite Grove?"
+                                    "concurrent streaming chat sessions for Satellite Grove?"
+                                )
+                            ],
+                            [
+                                (
+                                    "What failover sequence and recovery targets did "
+                                    "MedThink specify for handling an EU region outage, "
+                                    "including any limits on how long traffic can shift to the US?"
+                                )
+                            ],
+                            [
+                                (
+                                    "Who owns the messy go-to-market misc assets dump "
+                                    "with placeholder marketing files and micro-copy ideas "
+                                    "created during a last-minute scramble before a partner call?"
                                 )
                             ],
                         ],
@@ -414,13 +468,18 @@ def build_app():
                 "6. Up to 10 context chunks from distinct documents.\n"
                 "7. GPT-OSS-120B grounded answer generation through Qubrid.\n"
                 "8. Structured response and citation identifier validation.\n\n"
-                "The baseline uses dense retrieval without the optimized "
-                "metadata representation. Both modes share the generation pipeline.\n\n"
+                "The dense baseline uses raw document content. The optimized "
+                "mode uses normalized content, title and source metadata, and "
+                "weighted dense-BM25 fusion. Both modes share the generation pipeline.\n\n"
+                "The application runs on Hugging Face Spaces with Gradio, "
+                "Qdrant Cloud storage, and hosted LLM inference.\n\n"
                 "### Limitations\n"
                 "- The corpus is a selected subset of synthetic enterprise data.\n"
                 "- Retrieval may miss relevant evidence.\n"
                 "- Valid citation identifiers do not guarantee factual support.\n"
-                "- The hosted demo has bounded request capacity.\n\n"
+                "- The hosted demo has bounded request capacity and provider safety filtering.\n"
+                "- Hosted latency includes infrastructure and GPU allocation overhead.\n"
+                "- Aggregate generation quality has not been benchmarked.\n\n"
                 "[Source code](https://github.com/ashwinichaudhary97/"
                 "enterprise-rag-system)"
             )
