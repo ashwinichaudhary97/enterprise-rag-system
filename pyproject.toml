@@ -21,6 +21,9 @@ dependencies = [
 embeddings = [
     "sentence-transformers>=6.3.0",
 ]
+app = [
+    "gradio>=6.34.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.3,<0.14.0"]

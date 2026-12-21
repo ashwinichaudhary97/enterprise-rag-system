@@ -1,0 +1,410 @@
+"""Public demonstration of the enterprise RAG pipeline."""
+
+import csv
+import logging
+import os
+import threading
+from datetime import UTC, datetime
+from functools import lru_cache
+from pathlib import Path
+from types import SimpleNamespace
+
+import gradio as gr
+import yaml
+
+from enterprise_rag.generation.llm import create_llm_client
+from enterprise_rag.indexing.qdrant_index import create_client
+from enterprise_rag.ingestion.tokenizer import load_tokenizer
+from enterprise_rag.pipeline import run_pipeline
+
+ROOT = Path(__file__).resolve().parent
+LOGGER = logging.getLogger(__name__)
+
+SOURCE_TYPES = [
+    "slack",
+    "gmail",
+    "linear",
+    "google_drive",
+    "confluence",
+    "jira",
+    "hubspot",
+    "github",
+    "fireflies",
+]
+
+MODES = {
+    "Optimized hybrid": "optimized",
+    "Dense baseline": "baseline",
+}
+
+MAX_QUESTION_LENGTH = 1000
+DAILY_LIMIT = int(os.getenv("DEMO_DAILY_LIMIT", "100"))
+
+_request_lock = threading.Lock()
+_request_day = None
+_request_count = 0
+
+
+def read_yaml(path):
+    return yaml.safe_load((ROOT / path).read_text(encoding="utf-8"))
+
+
+def reserve_request():
+    """Bound attempts within the current application process."""
+    global _request_day, _request_count
+
+    today = datetime.now(UTC).date()
+
+    with _request_lock:
+        if _request_day != today:
+            _request_day = today
+            _request_count = 0
+
+        if _request_count >= DAILY_LIMIT:
+            raise gr.Error("Daily demo limit reached. Please try again tomorrow.")
+
+        _request_count += 1
+
+
+@lru_cache(maxsize=1)
+def get_resources():
+    """Initialize shared models and clients on the first request."""
+    from enterprise_rag.indexing.embeddings import DenseEmbedder
+    from enterprise_rag.indexing.sparse_embeddings import SparseEmbedder
+
+    config = read_yaml("configs/generation.yaml")
+    index_config = read_yaml("configs/optimized.yaml")
+
+    dense = DenseEmbedder(
+        **index_config["embedding"],
+        device=os.getenv("EMBEDDING_DEVICE", "cpu"),
+    )
+
+    sparse = SparseEmbedder(
+        **index_config["sparse"],
+        avg_len=166.86382614281126,
+    )
+
+    embedding = index_config["embedding"]
+
+    tokenizer = load_tokenizer(
+        embedding["model_id"],
+        embedding["revision"],
+    )
+
+    qdrant = create_client(
+        timeout=index_config["qdrant"]["timeout"],
+    )
+
+    llm = create_llm_client(
+        base_url=config["provider"]["base_url"],
+        timeout=config["provider"]["timeout"],
+        max_retries=0,
+    )
+
+    return SimpleNamespace(
+        config=config,
+        dense=dense,
+        sparse=sparse,
+        tokenizer=tokenizer,
+        qdrant=qdrant,
+        llm=llm,
+    )
+
+
+def evidence_text(sources):
+    sections = []
+
+    for source in sources:
+        hit = source.hit
+
+        sections.append(
+            f"[{source.source_id}] {hit.title or 'Untitled document'}\n"
+            f"Source: {hit.source_type}\n"
+            f"Document ID: {hit.doc_id}\n"
+            f"Chunk: {hit.chunk_index}\n\n"
+            f"{hit.text}"
+        )
+
+    return "\n\n" + ("\n\n" + "-" * 60 + "\n\n").join(sections)
+
+
+def answer_question(question, mode_label, source_types):
+    question = (question or "").strip()
+
+    if not question:
+        raise gr.Error("Enter a question.")
+
+    if len(question) > MAX_QUESTION_LENGTH:
+        raise gr.Error("Question must contain at most 1000 characters.")
+
+    if mode_label not in MODES:
+        raise gr.Error("Invalid retrieval mode.")
+
+    if any(source not in SOURCE_TYPES for source in (source_types or [])):
+        raise gr.Error("Invalid source filter.")
+
+    reserve_request()
+
+    try:
+        resources = get_resources()
+
+        result = run_pipeline(
+            question,
+            mode=MODES[mode_label],
+            qdrant_client=resources.qdrant,
+            llm_client=resources.llm,
+            dense_embedder=resources.dense,
+            sparse_embedder=resources.sparse,
+            tokenizer=resources.tokenizer,
+            config=resources.config,
+            source_types=source_types or None,
+        )
+
+    except Exception as exc:  # noqa: BLE001
+        LOGGER.error("Pipeline failed: %s", type(exc).__name__)
+        raise gr.Error("The request could not be completed. Please try again later.") from None
+
+    generation = result.generation
+    answer = generation.answer
+
+    answer_text = answer.answer
+
+    if answer.citations:
+        answer_text += "\n\nSources: " + ", ".join(answer.citations)
+
+    status = (
+        "Abstained: insufficient evidence"
+        if answer.abstained
+        else "Answer generated with validated citation identifiers"
+    )
+
+    metrics = (
+        f"**Retrieval:** {result.retrieval.total_ms:.0f} ms\n\n"
+        f"**Generation:** {generation.latency_ms / 1000:.2f} s\n\n"
+        f"**End-to-end:** {result.total_latency_ms / 1000:.2f} s\n\n"
+        f"**Context:** {len(result.context)} chunks / "
+        f"{result.context_tokens:,} tokens\n\n"
+        f"**API tokens:** {generation.input_tokens:,} input / "
+        f"{generation.output_tokens:,} output\n\n"
+        f"**Estimated list-price cost:** "
+        f"${generation.estimated_cost_usd:.6f}"
+    )
+
+    rows = []
+    seen = set()
+
+    for hit in result.retrieval.hits:
+        if hit.doc_id in seen:
+            continue
+
+        seen.add(hit.doc_id)
+
+        rows.append(
+            [
+                len(rows) + 1,
+                hit.source_type,
+                hit.title or "Untitled document",
+                hit.doc_id,
+                round(hit.score, 6),
+            ]
+        )
+
+        if len(rows) == 20:
+            break
+
+    cited = evidence_text(result.cited_sources) if result.cited_sources else "No sources cited."
+
+    LOGGER.info(
+        "mode=%s retrieval_ms=%.1f total_ms=%.1f input=%d output=%d cost=%.6f",
+        result.mode,
+        result.retrieval.total_ms,
+        result.total_latency_ms,
+        generation.input_tokens,
+        generation.output_tokens,
+        generation.estimated_cost_usd,
+    )
+
+    return (
+        answer_text,
+        status,
+        cited,
+        metrics,
+        rows,
+        evidence_text(result.context),
+    )
+
+
+def benchmark_rows():
+    labels = {
+        "dense": "Dense baseline",
+        "sparse": "BM25 baseline",
+        "hybrid": "Optimized hybrid",
+    }
+
+    with (ROOT / "results/final_evaluation.csv").open(encoding="utf-8", newline="") as handle:
+        return [
+            [
+                labels[row["method"]],
+                f"{float(row['recall_at_5']):.2%}",
+                f"{float(row['mrr_at_5']):.4f}",
+                f"{float(row['ndcg_at_10']):.4f}",
+                f"{float(row['p95_latency_ms']):.1f}",
+            ]
+            for row in csv.DictReader(handle)
+        ]
+
+
+def build_app():
+    with gr.Blocks(title="Enterprise RAG System") as demo:
+        gr.Markdown(
+            "# Enterprise RAG System\n"
+            "Grounded question answering across 10,000 enterprise records "
+            "from nine source types."
+        )
+
+        with gr.Tab("Ask AI"):
+            with gr.Row():
+                with gr.Column(scale=3):
+                    question = gr.Textbox(
+                        label="Question",
+                        placeholder="Ask about the enterprise documents...",
+                        lines=3,
+                        max_length=MAX_QUESTION_LENGTH,
+                    )
+
+                    mode = gr.Radio(
+                        choices=list(MODES),
+                        value="Optimized hybrid",
+                        label="Retrieval mode",
+                    )
+
+                    sources = gr.Dropdown(
+                        choices=SOURCE_TYPES,
+                        multiselect=True,
+                        label="Source filter (empty means all sources)",
+                    )
+
+                    submit = gr.Button("Ask AI", variant="primary")
+
+                    gr.Examples(
+                        examples=[
+                            [
+                                (
+                                    "What was the high-percentile latency concern "
+                                    "reported after a smoke test of about 50 "
+                                    "concurrent streaming chat sessions for "
+                                    "Satellite Grove?"
+                                )
+                            ],
+                        ],
+                        inputs=[question],
+                        cache_examples=False,
+                    )
+
+                with gr.Column(scale=2):
+                    metrics = gr.Markdown("### Live metrics\nSubmit a question to view metrics.")
+
+            status = gr.Textbox(label="Response status", interactive=False)
+
+            answer = gr.Markdown(
+                "### Generated answer\nYour answer will appear here.",
+                sanitize_html=True,
+            )
+
+            with gr.Accordion("Cited evidence", open=True):
+                cited = gr.Textbox(
+                    label="Source excerpts",
+                    lines=12,
+                    interactive=False,
+                )
+
+            with gr.Accordion("Retrieval inspector", open=False):
+                gr.Markdown(
+                    "Top unique documents from the retrieved chunk rankings. "
+                    "Dense similarity and hybrid RRF scores are not directly comparable."
+                )
+
+                retrieved = gr.Dataframe(
+                    headers=["Rank", "Source", "Title", "Document ID", "Score"],
+                    datatype=["number", "str", "str", "str", "number"],
+                    interactive=False,
+                )
+
+                context = gr.Textbox(
+                    label="Complete context supplied to the generator",
+                    lines=15,
+                    interactive=False,
+                )
+
+            submit.click(
+                fn=answer_question,
+                inputs=[question, mode, sources],
+                outputs=[answer, status, cited, metrics, retrieved, context],
+                concurrency_limit=1,
+                concurrency_id="rag",
+                api_name=False,
+            )
+
+        with gr.Tab("Benchmark Results"):
+            gr.Markdown(
+                "## Held-out retrieval evaluation\n"
+                "150 held-out questions; 141 with annotated evidence.\n\n"
+                "Document-level retrieval metrics on a custom evidence-aware "
+                "10,000-record subset of EnterpriseRAG-Bench."
+            )
+
+            gr.Dataframe(
+                headers=[
+                    "Configuration",
+                    "Recall@5",
+                    "MRR@5",
+                    "nDCG@10",
+                    "P95 retrieval (ms)",
+                ],
+                value=benchmark_rows(),
+                interactive=False,
+            )
+
+            gr.Markdown(
+                "**Optimized hybrid:** +21.00 percentage points in Recall@5 "
+                "over the dense baseline.\n\n"
+                "These are retrieval metrics, not answer correctness metrics. "
+                "Results are not official full-corpus leaderboard scores."
+            )
+
+        with gr.Tab("Architecture"):
+            gr.Markdown(
+                "## Retrieval and generation architecture\n\n"
+                "1. EnterpriseRAG-Bench corpus: 10,000 selected records.\n"
+                "2. Fixed token chunking: 384 tokens, 48-token overlap.\n"
+                "3. BGE-small-en-v1.5 dense embeddings and BM25 sparse vectors.\n"
+                "4. Qdrant Cloud persistent vector index.\n"
+                "5. Weighted reciprocal rank fusion: dense 25%, sparse 75%.\n"
+                "6. Up to 10 context chunks from distinct documents.\n"
+                "7. GPT-OSS-120B grounded answer generation through Qubrid.\n"
+                "8. Structured response and citation identifier validation.\n\n"
+                "The baseline uses dense retrieval without the optimized "
+                "metadata representation. Both modes share the generation pipeline.\n\n"
+                "### Limitations\n"
+                "- The corpus is a selected subset of synthetic enterprise data.\n"
+                "- Retrieval may miss relevant evidence.\n"
+                "- Valid citation identifiers do not guarantee factual support.\n"
+                "- The hosted demo has bounded request capacity.\n\n"
+                "[Source code](https://github.com/ashwinichaudhary97/"
+                "enterprise-rag-system)"
+            )
+
+    return demo
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+
+    build_app().queue(
+        max_size=10,
+        default_concurrency_limit=1,
+    ).launch(
+        server_name="0.0.0.0",
+        show_error=False,
+    )
