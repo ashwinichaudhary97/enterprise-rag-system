@@ -58,6 +58,33 @@ Of 90 planned evaluations, 65 completed successfully
 (35 baseline, 30 optimized). Provider filtering and judge
 truncation limited evaluation coverage.
 
+### Generation Optimization
+
+A completeness-oriented prompt and expanded evidence context
+improved answer quality without task-specific model fine-tuning.
+
+| Metric | Previous context | Expanded context |
+| --- | ---: | ---: |
+| Mean correctness | 67.86% | **79.46%** |
+| Reference fact coverage | 61.84% | **73.57%** |
+| Faithfulness | 96.02% | **98.82%** |
+| Appropriate abstention | 94.64% | **98.21%** |
+
+The comparison uses 56 matched questions, with 48 jointly
+applicable pairs for faithfulness. Expanded context completed
+56 of 65 attempted evaluations.
+
+Across all 56 completed Expanded 15 evaluations, faithfulness
+was 98.91%, citation support was 99.04%, and citation validity
+was 100%.
+
+In a separate 48-question matched reasoning comparison,
+the selected configuration achieved 84.38% correctness,
+compared with 82.29% for high reasoning.
+
+These are development optimization results on reused benchmark
+questions, not independent held-out estimates of the final system.
+
 [Generation evaluation methodology and results](docs/generation_evaluation.md)
 
 ## System Architecture
@@ -97,8 +124,8 @@ Online inference (optimized mode):
   and BM25 sparse representations.
 - Title and source metadata enrichment in both retrieval branches.
 - Weighted Reciprocal Rank Fusion (25:75 dense-to-sparse).
-- Up to 10 context chunks from distinct documents,
-  with exact-text deduplication and context-budget enforcement.
+- Up to 15 context chunks, with a maximum of three per document,
+  exact-text deduplication and a 5,760-token content budget.
 - Evidence-grounded prompts, insufficient-evidence abstention
   and structured response validation.
 - Deterministic record identities, batched idempotent indexing,
@@ -111,7 +138,7 @@ multi-source filtering, cited answers, supporting evidence excerpts,
 ranked retrieval results and selected generation context.
 
 It also displays retrieval and generation latency, token usage,
-estimated inference cost and held-out retrieval and generation results.
+estimated inference cost and retrieval and generation benchmark results.
 
 Hosted on Hugging Face Spaces using Gradio, Qdrant Cloud
 and Qubrid inference, with server-side credentials and request limits.
@@ -221,6 +248,8 @@ documented below.
 - Citation identifier validation does not establish factual support.
 - Generation scores use automated LLM judgments on successfully
   evaluated pairs; execution failures may introduce selection bias.
+- Final generation optimization reused previously evaluated questions.
+  No independent evaluation of the final generation configuration is available.
 - Hosted latency includes infrastructure and external service overhead.
 - The public demo is subject to request limits and provider filtering.
 

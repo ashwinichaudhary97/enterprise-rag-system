@@ -36,8 +36,10 @@ respectively, with no decreases in annotated document coverage.
 
 ## Decision
 
-Use unique-document selection as the working context strategy.
-Both context budgets remain available.
+The initial retrieval-focused experiment selected unique-document
+context selection. Subsequent generation optimization selected
+limited repetition with up to 15 chunks and three per document.
+Both selection strategies remain supported.
 
 The existing retrieval metrics already deduplicate document
 IDs. Context selection improves the document coverage of
@@ -53,3 +55,18 @@ and faithfulness require separate generation evaluation.
 - Evaluation: `scripts/evaluate_context_selection.py`
 - Results: `results/runs/context_selection_10000/`
 - Registry: `results/context_experiment_registry.csv`
+
+## Expanded Context
+
+The selected generation configuration uses a maximum of 15 chunks
+and three chunks per document, preserving relevance order and
+enforcing exact-text deduplication and the content token budget.
+
+On 56 matched development optimization questions, correctness
+improved from 67.86% to 79.46% and reference fact coverage
+improved from 61.84% to 73.57%.
+
+Mean selected context increased from 3,699 to 5,551 tokens.
+
+See [generation evaluation](generation_evaluation.md) for
+evaluation scope and limitations.

@@ -366,6 +366,32 @@ def generation_benchmark_rows():
     ]
 
 
+def optimization_benchmark_rows():
+    labels = {
+        "correctness": "Mean correctness",
+        "fact_coverage": "Reference fact coverage",
+        "faithfulness": "Faithfulness",
+        "citation_support": "Citation support",
+        "citation_valid": "Citation validity",
+        "appropriate_abstention": "Appropriate abstention",
+    }
+
+    path = ROOT / "results/runs/generation_optimization/context_comparison.csv"
+
+    with path.open(encoding="utf-8", newline="") as handle:
+        records = {row["metric"]: row for row in csv.DictReader(handle)}
+
+    return [
+        [
+            label,
+            f"{float(records[metric]['control']):.2%}",
+            f"{float(records[metric]['expanded']):.2%}",
+            int(records[metric]["matched_count"]),
+        ]
+        for metric, label in labels.items()
+    ]
+
+
 def build_app():
     with gr.Blocks(title="Enterprise RAG System") as demo:
         gr.Markdown(
@@ -539,6 +565,36 @@ def build_app():
                 "and may be affected by selection bias."
             )
 
+            gr.Markdown(
+                "## Generation optimization\n"
+                "Revised prompt with expanded evidence context. "
+                "These results use previously evaluated questions "
+                "and are not independent held-out estimates."
+            )
+
+            gr.Dataframe(
+                headers=[
+                    "Metric",
+                    "Previous context",
+                    "Expanded context",
+                    "Applicable pairs",
+                ],
+                value=optimization_benchmark_rows(),
+                interactive=False,
+            )
+
+            gr.Markdown(
+                "**Selected configuration:** 15 context chunks, "
+                "maximum three per document.\n\n"
+                "56 of 65 attempted evaluations completed. "
+                "In a separate 48-question matched reasoning comparison, "
+                "the selected configuration achieved 84.38% correctness "
+                "versus 82.29% with high reasoning.\n\n"
+                "Overall completed expanded-context correctness was 79.46%. "
+                "The final configuration has not been independently evaluated "
+                "on a fresh test set."
+            )
+
         with gr.Tab("Architecture"):
             gr.Markdown(
                 "## Retrieval and generation architecture\n\n"
@@ -547,7 +603,7 @@ def build_app():
                 "3. BGE-small-en-v1.5 dense embeddings and BM25 sparse vectors.\n"
                 "4. Qdrant Cloud persistent vector index.\n"
                 "5. Weighted reciprocal rank fusion: dense 25%, sparse 75%.\n"
-                "6. Up to 10 context chunks from distinct documents.\n"
+                "6. Up to 15 context chunks, maximum three per document.\n"
                 "7. GPT-OSS-120B grounded answer generation through Qubrid.\n"
                 "8. Structured response and citation identifier validation.\n\n"
                 "The dense baseline uses raw document content. The optimized "
@@ -561,7 +617,8 @@ def build_app():
                 "- Valid citation identifiers do not guarantee factual support.\n"
                 "- The hosted demo has bounded request capacity and provider safety filtering.\n"
                 "- Hosted latency includes infrastructure and external service overhead.\n"
-                "- Aggregate generation quality has not been benchmarked.\n\n"
+                "- Generation evaluation uses automated judgments with incomplete coverage.\n"
+                "- Final generation optimization reused benchmark questions.\n\n"
                 "[Source code](https://github.com/ashwinichaudhary97/"
                 "enterprise-rag-system)"
             )

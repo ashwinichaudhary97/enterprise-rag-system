@@ -33,7 +33,8 @@ scripts. Retrieval and generation logic are not duplicated in the UI.
 2. Check the application request allowance.
 3. Encode the query and retrieve candidate chunks from Qdrant.
 4. Apply weighted rank fusion in optimized hybrid mode.
-5. Select up to ten context chunks from distinct documents.
+5. Select up to 15 context chunks, with at most three per document
+   and a 5,760-token content budget.
 6. Submit the question and selected evidence to the generation model.
 7. Validate the structured response and citation identifiers.
 8. Display the answer, source excerpts, retrieval results and metrics.
@@ -96,6 +97,8 @@ Deployment files include:
 - configs/generation.yaml
 - configs/optimized.yaml
 - results/final_evaluation.csv
+- results/runs/final_generation_45/matched_pair_summary.csv
+- results/runs/generation_optimization/context_comparison.csv
 - requirements.txt
 - LICENSE
 - Space README.md containing hosting configuration
@@ -200,5 +203,8 @@ The application depends on external service availability,
 provider safety filtering and configured usage limits.
 
 Retrieval quality has been evaluated on a held-out benchmark
-partition. Aggregate generation correctness and faithfulness
-have not been established through a completed benchmark.
+partition. Generation quality has been measured using automated
+judgments, with incomplete evaluation coverage. The final generation
+configuration was selected through optimization on reused questions.
+
+See [generation evaluation](generation_evaluation.md).
