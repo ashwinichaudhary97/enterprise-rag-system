@@ -83,7 +83,20 @@ def main():
         help="Process only this prefix of the selected questions.",
     )
 
+    parser.add_argument(
+        "--test-size",
+        type=int,
+        default=None,
+        help="Randomly sample this many held-out questions using seed 42.",
+    )
+
     args = parser.parse_args()
+
+    if args.test_size is not None:
+        if args.partition != "test":
+            parser.error("--test-size requires --partition test.")
+        if args.test_size <= 0:
+            parser.error("--test-size must be positive.")
 
     if args.stop_after_questions is not None and args.stop_after_questions <= 0:
         parser.error("--stop-after-questions must be positive.")
@@ -149,6 +162,16 @@ def main():
         questions = select_pilot(
             questions,
             size=args.pilot_size,
+            seed=42,
+        )
+
+    if args.partition == "test" and args.test_size is not None:
+        if args.test_size > len(questions):
+            raise ValueError("Test sample exceeds available questions.")
+
+        questions = select_pilot(
+            questions,
+            size=args.test_size,
             seed=42,
         )
 
