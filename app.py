@@ -90,6 +90,20 @@ def embed_queries_gpu(queries):
         dense.model.to("cpu")
 
 
+def embed_queries_with_fallback(queries):
+    """Use CPU inference when ZeroGPU quota is exhausted."""
+    try:
+        return embed_queries_gpu(queries)
+    except Exception as exc:
+        if type(exc).__name__ != "ZeroGPUQuotaExceeded":
+            raise
+
+        LOGGER.warning("ZeroGPU quota exhausted; using CPU query embedding.")
+        dense = get_resources().dense
+        dense.model.to("cpu")
+        return dense.embed_queries(queries)
+
+
 @lru_cache(maxsize=1)
 def get_resources():
     """Initialize shared models and clients on the first request."""
@@ -196,7 +210,7 @@ def answer_question(question, mode_label, source_types):
             qdrant_client=resources.qdrant,
             llm_client=resources.llm,
             dense_embedder=(
-                SimpleNamespace(embed_queries=embed_queries_gpu)
+                SimpleNamespace(embed_queries=embed_queries_with_fallback)
                 if os.getenv("ENABLE_ZEROGPU", "false").lower() == "true"
                 else resources.dense
             ),
