@@ -358,45 +358,46 @@ def build_app():
 
                     submit = gr.Button("Ask AI", variant="primary")
 
-                    gr.Examples(
-                        examples=[
-                            [
-                                (
-                                    "What was the high-percentile latency concern "
-                                    "reported after a smoke test of about 50 "
-                                    "concurrent streaming chat sessions for Satellite Grove?"
-                                )
+                    with gr.Accordion("Example questions (7)", open=False):
+                        gr.Examples(
+                            examples=[
+                                [
+                                    (
+                                        "What was the high-percentile latency concern "
+                                        "reported after a smoke test of about 50 "
+                                        "concurrent streaming chat sessions for Satellite Grove?"
+                                    )
+                                ],
+                                [
+                                    (
+                                        "What failover sequence and recovery targets did "
+                                        "MedThink specify for handling an EU region outage, "
+                                        "including any limits on how long traffic can shift to the US?"
+                                    )
+                                ],
+                                [
+                                    (
+                                        "Who owns the messy go-to-market misc assets dump "
+                                        "with placeholder marketing files and micro-copy ideas "
+                                        "created during a last-minute scramble before a partner call?"
+                                    )
+                                ],
+                                [
+                                    "What performance goal was set for reducing GPU out of memory incidents in the stress tests for the windowed KV cache proposal?"
+                                ],
+                                [
+                                    "What are the retention time windows for these lightweight kernel state snapshots (in-memory cache, indexed store, and any cold archive) used for post-incident diagnostics?"
+                                ],
+                                [
+                                    "What is the target reduction in product manager first-touch triage time for high-touch enterprise requests when using the intake checklist and minimum implementation slate?"
+                                ],
+                                [
+                                    "For regulated customer private VPC deployments, what is the tenant-facing monthly availability target for the inference endpoint?"
+                                ],
                             ],
-                            [
-                                (
-                                    "What failover sequence and recovery targets did "
-                                    "MedThink specify for handling an EU region outage, "
-                                    "including any limits on how long traffic can shift to the US?"
-                                )
-                            ],
-                            [
-                                (
-                                    "Who owns the messy go-to-market misc assets dump "
-                                    "with placeholder marketing files and micro-copy ideas "
-                                    "created during a last-minute scramble before a partner call?"
-                                )
-                            ],
-                            [
-                                "What performance goal was set for reducing GPU out of memory incidents in the stress tests for the windowed KV cache proposal?"
-                            ],
-                            [
-                                "What are the retention time windows for these lightweight kernel state snapshots (in-memory cache, indexed store, and any cold archive) used for post-incident diagnostics?"
-                            ],
-                            [
-                                "What is the target reduction in product manager first-touch triage time for high-touch enterprise requests when using the intake checklist and minimum implementation slate?"
-                            ],
-                            [
-                                "For regulated customer private VPC deployments, what is the tenant-facing monthly availability target for the inference endpoint?"
-                            ],
-                        ],
-                        inputs=[question],
-                        cache_examples=False,
-                    )
+                            inputs=[question],
+                            cache_examples=False,
+                        )
 
                 with gr.Column(scale=2):
                     metrics = gr.Markdown("### Live metrics\nSubmit a question to view metrics.")
