@@ -5,7 +5,7 @@
 The application is deployed publicly on Hugging Face Spaces.
 
 - Application: Gradio
-- Hosting: Hugging Face ZeroGPU
+- Hosting: Hugging Face ZeroGPU with CPU-first inference
 - Vector storage: Qdrant Cloud
 - Generation: GPT-OSS-120B through Qubrid
 - Source control and CI: GitHub and GitHub Actions
@@ -122,14 +122,18 @@ than installing the local Python 3.11 package distribution.
 | PYTHONPATH | src |
 | ENABLE_ZEROGPU | true |
 | EMBEDDING_DEVICE | cpu |
+| USE_GPU_EMBEDDING | false |
 | DEMO_DAILY_LIMIT | 50 |
 | GRADIO_ANALYTICS_ENABLED | False |
 
-### GPU execution
+### Query embedding execution
 
-Dense query embedding uses a ZeroGPU-decorated function.
-The embedding model is moved to the allocated GPU for query
-encoding and returned to CPU afterward.
+Dense query embedding runs on the hosted CPU by default, without requesting GPU allocation.
+
+Optional GPU execution is available through USE_GPU_EMBEDDING=true.
+If ZeroGPU quota is exhausted, the application automatically falls back to CPU inference using the same embedding model.
+
+Both automatic CPU fallback and consecutive CPU-first requests were verified in the public deployment.
 
 Sparse encoding, retrieval orchestration, response validation
 and UI processing do not require a dedicated GPU.
@@ -188,8 +192,8 @@ automated project test suite.
 
 ## Limitations
 
-Hosted latency includes GPU allocation, infrastructure and
-external service overhead. It is not directly comparable to
+Hosted latency includes infrastructure and external service
+overhead. It is not directly comparable to
 warm-model retrieval benchmark latency.
 
 The application depends on external service availability,

@@ -508,7 +508,7 @@ def build_app():
                 "- Retrieval may miss relevant evidence.\n"
                 "- Valid citation identifiers do not guarantee factual support.\n"
                 "- The hosted demo has bounded request capacity and provider safety filtering.\n"
-                "- Hosted latency includes infrastructure and GPU allocation overhead.\n"
+                "- Hosted latency includes infrastructure and external service overhead.\n"
                 "- Aggregate generation quality has not been benchmarked.\n\n"
                 "[Source code](https://github.com/ashwinichaudhary97/"
                 "enterprise-rag-system)"

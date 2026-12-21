@@ -144,7 +144,7 @@ ranking quality and retrieval cost.
 Python, Hugging Face Datasets, Apache Arrow, SQLite FTS5,
 scikit-learn, Sentence Transformers, BGE, FastEmbed, BM25,
 Qdrant Cloud, GPT-OSS-120B, OpenAI-compatible API, Qubrid,
-Gradio, Hugging Face Spaces (ZeroGPU), Kaggle,
+Gradio, Hugging Face Spaces (CPU-first inference), Kaggle,
 uv, Ruff, pytest and GitHub Actions.
 
 ## Repository Structure
@@ -199,7 +199,7 @@ documented below.
   generated-answer correctness.
 - Citation identifier validation does not establish factual support.
 - Aggregate generation quality has not been benchmarked.
-- Hosted latency includes infrastructure and GPU allocation overhead.
+- Hosted latency includes infrastructure and external service overhead.
 - The public demo is subject to request limits and provider filtering.
 
 ## Technical Documentation
