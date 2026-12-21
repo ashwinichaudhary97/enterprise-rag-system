@@ -3,11 +3,14 @@ import os
 import re
 import time
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 from openai import OpenAI
 
-from enterprise_rag.generation.prompts import build_messages
+from enterprise_rag.generation.prompts import (
+    build_messages,
+    build_refinement_messages,
+)
 from enterprise_rag.ingestion.chunking import Chunk
 
 
@@ -134,6 +137,7 @@ def generate_answer(
     model: str = "openai/gpt-oss-120b",
     max_completion_tokens: int = 2048,
     reasoning_effort: str | None = None,
+    initial_answer: Answer | None = None,
     input_price_per_million: float = 0.025,
     output_price_per_million: float = 0.14,
 ) -> GenerationResult:
@@ -145,7 +149,14 @@ def generate_answer(
     ):
         raise ValueError("Unsupported reasoning effort.")
 
-    messages = build_messages(question, context)
+    if initial_answer is None:
+        messages = build_messages(question, context)
+    else:
+        messages = build_refinement_messages(
+            question,
+            context,
+            initial_answer=asdict(initial_answer),
+        )
 
     reasoning_options = (
         {"reasoning_effort": reasoning_effort} if reasoning_effort is not None else {}
