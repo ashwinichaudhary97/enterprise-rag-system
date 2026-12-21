@@ -7,10 +7,12 @@ from statistics import mean
 from types import SimpleNamespace
 
 import numpy as np
+from openai import BadRequestError
 
 from enterprise_rag.evaluation.api_budget import append_record, read_records
 from enterprise_rag.evaluation.benchmark import write_csv
-from enterprise_rag.evaluation.judge import evaluate_answer
+from enterprise_rag.evaluation.judge import InvalidJudgmentError, evaluate_answer
+from enterprise_rag.generation.llm import InvalidGenerationError
 from enterprise_rag.pipeline import run_pipeline
 
 
@@ -50,6 +52,31 @@ def restore_for_judge(record):
     )
 
 
+def is_recoverable_error(exc):
+    if isinstance(exc, (InvalidGenerationError, InvalidJudgmentError)):
+        return True
+
+    return isinstance(exc, BadRequestError) and (
+        exc.code == "content_blocked"
+        or "blocked by qubrid's content safety check" in str(exc).lower()
+    )
+
+
+def record_request_failure(path, failures, key, stage, exc):
+    if not is_recoverable_error(exc):
+        raise exc
+
+    record = {
+        "key": key,
+        "stage": stage,
+        "error_type": type(exc).__name__,
+        "message": str(exc),
+    }
+    append_record(path, record)
+    failures[key] = record
+    print(f"{key} | {stage} failed: {type(exc).__name__}", flush=True)
+
+
 def run_generation_benchmark(
     questions,
     *,
@@ -66,6 +93,8 @@ def run_generation_benchmark(
 
     generation_path = output_dir / "generations.jsonl"
     judgment_path = output_dir / "judgments.jsonl"
+    request_failure_path = output_dir / "request_failures.jsonl"
+    failures = load_checkpoint(request_failure_path)
 
     generations = load_checkpoint(generation_path)
     judgments = load_checkpoint(judgment_path)
@@ -78,18 +107,25 @@ def run_generation_benchmark(
             question_id = question["question_id"]
             key = f"{question_id}:{mode}:{max_chunks}"
 
+            if key in failures:
+                continue
+
             if key not in generations:
-                result = run_pipeline(
-                    question["question"],
-                    mode=mode,
-                    qdrant_client=qdrant_client,
-                    llm_client=llm_client,
-                    dense_embedder=dense_embedder,
-                    sparse_embedder=sparse_embedder,
-                    tokenizer=tokenizer,
-                    config=config,
-                    max_chunks=max_chunks,
-                )
+                try:
+                    result = run_pipeline(
+                        question["question"],
+                        mode=mode,
+                        qdrant_client=qdrant_client,
+                        llm_client=llm_client,
+                        dense_embedder=dense_embedder,
+                        sparse_embedder=sparse_embedder,
+                        tokenizer=tokenizer,
+                        config=config,
+                        max_chunks=max_chunks,
+                    )
+                except (BadRequestError, InvalidGenerationError) as exc:
+                    record_request_failure(request_failure_path, failures, key, "generation", exc)
+                    continue
 
                 record = {
                     "key": key,
@@ -106,13 +142,17 @@ def run_generation_benchmark(
             if key not in judgments:
                 result = restore_for_judge(generations[key])
 
-                evaluation = evaluate_answer(
-                    llm_client,
-                    result,
-                    gold_answer=question["gold_answer"],
-                    answer_facts=question["answer_facts"],
-                    config=config["judge"],
-                )
+                try:
+                    evaluation = evaluate_answer(
+                        llm_client,
+                        result,
+                        gold_answer=question["gold_answer"],
+                        answer_facts=question["answer_facts"],
+                        config=config["judge"],
+                    )
+                except (BadRequestError, InvalidJudgmentError) as exc:
+                    record_request_failure(request_failure_path, failures, key, "judgment", exc)
+                    continue
 
                 judgment = evaluation.judgment
 
@@ -131,6 +171,37 @@ def run_generation_benchmark(
                 f"[{index}/{len(questions)}] {key} | Accounted cost: ${llm_client.spent_usd:.6f}",
                 flush=True,
             )
+
+    execution_rows = []
+
+    for question in questions:
+        question_id = question["question_id"]
+
+        for mode, max_chunks in experiments:
+            key = f"{question_id}:{mode}:{max_chunks}"
+            failure = failures.get(key, {})
+
+            execution_rows.append(
+                {
+                    "question_id": question_id,
+                    "mode": mode,
+                    "max_chunks": max_chunks,
+                    "generation_succeeded": key in generations,
+                    "judgment_succeeded": key in judgments,
+                    "status": (
+                        "failed"
+                        if key in failures
+                        else "evaluated"
+                        if key in judgments
+                        else "pending"
+                    ),
+                    "failure_stage": failure.get("stage", ""),
+                    "error_type": failure.get("error_type", ""),
+                    "message": failure.get("message", ""),
+                }
+            )
+
+    write_csv(output_dir / "execution_status.csv", execution_rows)
 
     return summarize_results(
         generations,
