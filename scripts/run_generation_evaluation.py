@@ -77,7 +77,16 @@ def main():
         required=True,
     )
 
+    parser.add_argument(
+        "--stop-after-questions",
+        type=int,
+        help="Process only this prefix of the selected questions.",
+    )
+
     args = parser.parse_args()
+
+    if args.stop_after_questions is not None and args.stop_after_questions <= 0:
+        parser.error("--stop-after-questions must be positive.")
 
     config = read_yaml(args.generation_config)
     baseline_config = read_yaml("configs/default.yaml")
@@ -299,11 +308,13 @@ def main():
             ledger_path=args.output_dir / "api_usage.jsonl",
             pricing=pricing,
             budget_usd=args.budget_usd,
-            requests_per_minute=10,
+            requests_per_minute=9,
         )
 
+        active_questions = questions[: args.stop_after_questions]
+
         summary = run_generation_benchmark(
-            questions,
+            active_questions,
             experiments=experiments,
             output_dir=args.output_dir,
             qdrant_client=qdrant,
@@ -316,7 +327,10 @@ def main():
 
         print(json.dumps(summary, indent=2))
         print("Accounted cost USD:", budgeted.spent_usd)
-        print("GENERATION EVALUATION COMPLETE")
+        if len(active_questions) == len(questions):
+            print("GENERATION EVALUATION COMPLETE")
+        else:
+            print("PARTIAL EVALUATION CHECKPOINT SAVED")
 
     except Exception as exc:
         append_record(
