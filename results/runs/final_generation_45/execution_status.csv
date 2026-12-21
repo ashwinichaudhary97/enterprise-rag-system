@@ -1,0 +1,91 @@
+question_id,mode,max_chunks,generation_succeeded,judgment_succeeded,status,failure_stage,error_type,message
+qst_0014,baseline,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0014,optimized,10,True,True,evaluated,,,
+qst_0032,baseline,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0032,optimized,10,True,True,evaluated,,,
+qst_0035,baseline,10,True,True,evaluated,,,
+qst_0035,optimized,10,True,True,evaluated,,,
+qst_0038,baseline,10,True,True,evaluated,,,
+qst_0038,optimized,10,True,True,evaluated,,,
+qst_0040,baseline,10,True,True,evaluated,,,
+qst_0040,optimized,10,True,True,evaluated,,,
+qst_0045,baseline,10,True,True,evaluated,,,
+qst_0045,optimized,10,True,True,evaluated,,,
+qst_0047,baseline,10,True,True,evaluated,,,
+qst_0047,optimized,10,True,True,evaluated,,,
+qst_0059,baseline,10,True,True,evaluated,,,
+qst_0059,optimized,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0076,baseline,10,True,True,evaluated,,,
+qst_0076,optimized,10,True,True,evaluated,,,
+qst_0078,baseline,10,True,True,evaluated,,,
+qst_0078,optimized,10,True,True,evaluated,,,
+qst_0081,baseline,10,True,True,evaluated,,,
+qst_0081,optimized,10,True,True,evaluated,,,
+qst_0084,baseline,10,True,True,evaluated,,,
+qst_0084,optimized,10,True,True,evaluated,,,
+qst_0097,baseline,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0097,optimized,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0102,baseline,10,True,True,evaluated,,,
+qst_0102,optimized,10,True,True,evaluated,,,
+qst_0108,baseline,10,True,True,evaluated,,,
+qst_0108,optimized,10,True,True,evaluated,,,
+qst_0127,baseline,10,True,True,evaluated,,,
+qst_0127,optimized,10,True,True,evaluated,,,
+qst_0140,baseline,10,True,True,evaluated,,,
+qst_0140,optimized,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0159,baseline,10,True,True,evaluated,,,
+qst_0159,optimized,10,True,True,evaluated,,,
+qst_0163,baseline,10,True,True,evaluated,,,
+qst_0163,optimized,10,True,True,evaluated,,,
+qst_0165,baseline,10,True,True,evaluated,,,
+qst_0165,optimized,10,True,True,evaluated,,,
+qst_0170,baseline,10,True,True,evaluated,,,
+qst_0170,optimized,10,True,True,evaluated,,,
+qst_0174,baseline,10,True,True,evaluated,,,
+qst_0174,optimized,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0181,baseline,10,True,True,evaluated,,,
+qst_0181,optimized,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0189,baseline,10,True,True,evaluated,,,
+qst_0189,optimized,10,True,True,evaluated,,,
+qst_0192,baseline,10,True,True,evaluated,,,
+qst_0192,optimized,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0195,baseline,10,True,True,evaluated,,,
+qst_0195,optimized,10,True,True,evaluated,,,
+qst_0203,baseline,10,True,False,failed,judgment,InvalidJudgmentError,Unexpected judge finish reason: length
+qst_0203,optimized,10,True,False,failed,judgment,InvalidJudgmentError,Unexpected judge finish reason: length
+qst_0213,baseline,10,True,True,evaluated,,,
+qst_0213,optimized,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0229,baseline,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0229,optimized,10,True,True,evaluated,,,
+qst_0230,baseline,10,True,False,failed,judgment,InvalidJudgmentError,Unexpected judge finish reason: length
+qst_0230,optimized,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0248,baseline,10,True,True,evaluated,,,
+qst_0248,optimized,10,True,True,evaluated,,,
+qst_0296,baseline,10,True,True,evaluated,,,
+qst_0296,optimized,10,True,True,evaluated,,,
+qst_0328,baseline,10,True,True,evaluated,,,
+qst_0328,optimized,10,True,True,evaluated,,,
+qst_0356,baseline,10,True,True,evaluated,,,
+qst_0356,optimized,10,True,False,failed,judgment,InvalidJudgmentError,Unexpected judge finish reason: length
+qst_0364,baseline,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0364,optimized,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0365,baseline,10,True,False,failed,judgment,InvalidJudgmentError,Unexpected judge finish reason: length
+qst_0365,optimized,10,True,False,failed,judgment,InvalidJudgmentError,Unexpected judge finish reason: length
+qst_0381,baseline,10,True,True,evaluated,,,
+qst_0381,optimized,10,True,True,evaluated,,,
+qst_0409,baseline,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0409,optimized,10,True,True,evaluated,,,
+qst_0419,baseline,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0419,optimized,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0423,baseline,10,True,True,evaluated,,,
+qst_0423,optimized,10,True,True,evaluated,,,
+qst_0432,baseline,10,True,True,evaluated,,,
+qst_0432,optimized,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0464,baseline,10,True,True,evaluated,,,
+qst_0464,optimized,10,True,True,evaluated,,,
+qst_0467,baseline,10,True,True,evaluated,,,
+qst_0467,optimized,10,True,True,evaluated,,,
+qst_0483,baseline,10,True,True,evaluated,,,
+qst_0483,optimized,10,True,True,evaluated,,,
+qst_0490,baseline,10,True,True,evaluated,,,
+qst_0490,optimized,10,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.

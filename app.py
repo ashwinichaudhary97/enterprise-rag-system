@@ -340,13 +340,39 @@ def benchmark_rows():
         ]
 
 
+def generation_benchmark_rows():
+    labels = {
+        "correctness": "Mean correctness",
+        "fact_coverage": "Reference fact coverage",
+        "fully_correct": "Fully correct answers",
+        "faithfulness": "Faithfulness",
+        "citation_support": "Citation support",
+        "appropriate_abstention": "Appropriate abstention",
+    }
+
+    path = ROOT / "results/runs/final_generation_45/matched_pair_summary.csv"
+
+    with path.open(encoding="utf-8", newline="") as handle:
+        records = {row["metric"]: row for row in csv.DictReader(handle)}
+
+    return [
+        [
+            label,
+            f"{float(records[metric]['baseline']):.2%}",
+            f"{float(records[metric]['optimized']):.2%}",
+            int(records[metric]["matched_questions"]),
+        ]
+        for metric, label in labels.items()
+    ]
+
+
 def build_app():
     with gr.Blocks(title="Enterprise RAG System") as demo:
         gr.Markdown(
             "# Enterprise RAG System\n"
             "Retrieval-augmented generation across 10,000 enterprise records "
             "from nine source types. Compare dense and hybrid retrieval, "
-            "inspect supporting evidence, and explore measured retrieval performance.\n\n"
+            "inspect supporting evidence, and explore measured benchmark results.\n\n"
             "[GitHub repository](https://github.com/ashwinichaudhary97/"
             "enterprise-rag-system)"
         )
@@ -485,6 +511,32 @@ def build_app():
                 "over the dense baseline.\n\n"
                 "These are retrieval metrics, not answer correctness metrics. "
                 "Results are not official full-corpus leaderboard scores."
+            )
+
+            gr.Markdown(
+                "## Held-out generation evaluation\n"
+                "45 randomly sampled questions, GPT-OSS-120B generator "
+                "and DeepSeek V4.1 Flash automated judge.\n\n"
+                "Quality comparison on successfully evaluated question pairs."
+            )
+
+            gr.Dataframe(
+                headers=[
+                    "Metric",
+                    "Dense baseline",
+                    "Optimized hybrid",
+                    "Applicable pairs",
+                ],
+                value=generation_benchmark_rows(),
+                interactive=False,
+            )
+
+            gr.Markdown(
+                "**Evaluation completion:** 35/45 baseline and 30/45 optimized. "
+                "Across both modes, 19 requests were blocked by provider filtering "
+                "and six judgments were truncated.\n\n"
+                "Quality scores are conditional on successful evaluation "
+                "and may be affected by selection bias."
             )
 
         with gr.Tab("Architecture"):

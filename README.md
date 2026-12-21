@@ -39,6 +39,27 @@ Quality metrics use document-level rankings across the 141 held-out
 questions with annotated evidence. Latency measures warm-model
 retrieval from Kaggle to Qdrant Cloud, excluding answer generation.
 
+## Generation Performance
+
+Evaluated GPT-OSS-120B on 45 randomly sampled held-out questions
+using DeepSeek V4.1 Flash as an automated judge.
+
+| Metric | Dense baseline | Optimized hybrid |
+| --- | ---: | ---: |
+| Mean correctness | 46.15% | **63.46%** |
+| Reference fact coverage | 46.79% | **60.26%** |
+| Fully correct answers | 30.77% | **53.85%** |
+| Faithfulness | 97.73% | **98.89%** |
+
+Quality comparisons use 26 successfully evaluated question pairs;
+faithfulness uses 15 jointly applicable pairs.
+
+Of 90 planned evaluations, 65 completed successfully
+(35 baseline, 30 optimized). Provider filtering and judge
+truncation limited evaluation coverage.
+
+[Generation evaluation methodology and results](docs/generation_evaluation.md)
+
 ## System Architecture
 
 Offline indexing:
@@ -90,7 +111,7 @@ multi-source filtering, cited answers, supporting evidence excerpts,
 ranked retrieval results and selected generation context.
 
 It also displays retrieval and generation latency, token usage,
-estimated inference cost and held-out benchmark results.
+estimated inference cost and held-out retrieval and generation results.
 
 Hosted on Hugging Face Spaces using Gradio, Qdrant Cloud
 and Qubrid inference, with server-side credentials and request limits.
@@ -198,7 +219,8 @@ documented below.
 - Retrieval metrics measure annotated document evidence, not
   generated-answer correctness.
 - Citation identifier validation does not establish factual support.
-- Aggregate generation quality has not been benchmarked.
+- Generation scores use automated LLM judgments on successfully
+  evaluated pairs; execution failures may introduce selection bias.
 - Hosted latency includes infrastructure and external service overhead.
 - The public demo is subject to request limits and provider filtering.
 
@@ -214,6 +236,7 @@ documented below.
   [Reranking](docs/reranking_experiment.md)
 - Evaluation: [Context selection](docs/context_selection.md),
   [Final retrieval](docs/final_retrieval.md),
+  [Generation evaluation](docs/generation_evaluation.md),
   [Failure log](docs/failure_log.md)
 - [Corpus manifest](data/manifests/corpus_10000_manifest.json)
 

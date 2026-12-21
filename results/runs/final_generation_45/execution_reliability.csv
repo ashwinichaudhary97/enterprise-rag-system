@@ -1,0 +1,3 @@
+mode,attempted,successful_generations,successful_evaluations,generation_success_rate,evaluation_success_rate
+baseline,45,38,35,0.8444444444444444,0.7777777777777778
+optimized,45,33,30,0.7333333333333333,0.6666666666666666
