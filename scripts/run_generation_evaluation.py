@@ -1,0 +1,339 @@
+"""Run budget-controlled generation evaluation."""
+
+import argparse
+import json
+import subprocess
+from pathlib import Path
+
+import yaml
+
+from enterprise_rag.evaluation.api_budget import (
+    BudgetedClient,
+    append_record,
+)
+from enterprise_rag.evaluation.generation_benchmark import (
+    run_generation_benchmark,
+    select_pilot,
+)
+from enterprise_rag.generation.llm import create_llm_client
+from enterprise_rag.indexing.embeddings import DenseEmbedder
+from enterprise_rag.indexing.qdrant_index import (
+    count_points,
+    create_client,
+    ensure_collection,
+)
+from enterprise_rag.indexing.sparse_embeddings import SparseEmbedder
+from enterprise_rag.ingestion.data_loader import load_questions
+from enterprise_rag.ingestion.dataset_preparation import sha256_file
+from enterprise_rag.ingestion.tokenizer import load_tokenizer
+from enterprise_rag.retrieval.search import search
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def read_yaml(path):
+    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+
+    parser.add_argument(
+        "--partition",
+        choices=["dev", "test"],
+        required=True,
+    )
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--budget-usd", type=float, required=True)
+    parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--context-size", type=int, choices=[5, 10])
+    parser.add_argument("--pilot-size", type=int, default=20)
+
+    parser.add_argument(
+        "--generation-config",
+        type=Path,
+        default=Path("configs/generation.yaml"),
+    )
+    parser.add_argument(
+        "--split",
+        type=Path,
+        default=Path("data/manifests/benchmark_split.json"),
+    )
+    parser.add_argument(
+        "--baseline-index",
+        type=Path,
+        default=Path("data/manifests/index_10000_manifest.json"),
+    )
+    parser.add_argument(
+        "--optimized-index",
+        type=Path,
+        required=True,
+    )
+    parser.add_argument(
+        "--optimized-verification",
+        type=Path,
+        required=True,
+    )
+
+    args = parser.parse_args()
+
+    config = read_yaml(args.generation_config)
+    baseline_config = read_yaml("configs/default.yaml")
+    optimized_config = read_yaml("configs/optimized.yaml")
+
+    split = read_json(args.split)
+    baseline_index = read_json(args.baseline_index)
+    optimized_index = read_json(args.optimized_index)
+    verification = read_json(args.optimized_verification)
+
+    corpus = read_json("data/manifests/corpus_10000_manifest.json")
+
+    if sha256_file(args.split) != corpus["benchmark_split_sha256"]:
+        raise ValueError("Benchmark split hash mismatch.")
+
+    corpus_hash = corpus["corpus_statistics"]["files"]["corpus.parquet"]["sha256"]
+
+    for mode, index, retrieval_config in (
+        ("baseline", baseline_index, baseline_config),
+        ("optimized", optimized_index, optimized_config),
+    ):
+        if index["collection"] != config["collections"][mode]:
+            raise ValueError(f"Collection mismatch: {mode}")
+
+        if index["identity"]["corpus_sha256"] != corpus_hash:
+            raise ValueError(f"Corpus mismatch: {mode}")
+
+        for section in ("embedding", "sparse", "chunking", "qdrant"):
+            if index["identity"][section] != retrieval_config[section]:
+                raise ValueError(f"Index configuration mismatch: {mode}/{section}")
+
+    if verification["collection"] != optimized_index["collection"]:
+        raise ValueError("Optimized verification mismatch.")
+
+    if split["dataset"] != optimized_config["dataset"]:
+        raise ValueError("Dataset mismatch.")
+
+    if set(split["splits"]["dev"]) & set(split["splits"]["test"]):
+        raise ValueError("Benchmark partition overlap.")
+
+    dataset = load_questions(
+        optimized_config["dataset"]["id"],
+        optimized_config["dataset"]["revision"],
+    )
+
+    selected_ids = set(split["splits"][args.partition])
+
+    questions = sorted(
+        [dict(row) for row in dataset if row["question_id"] in selected_ids],
+        key=lambda row: row["question_id"],
+    )
+
+    if (
+        len(questions) != len(selected_ids)
+        or {row["question_id"] for row in questions} != selected_ids
+    ):
+        raise ValueError("Question coverage mismatch.")
+
+    if args.partition == "dev":
+        questions = select_pilot(
+            questions,
+            size=args.pilot_size,
+            seed=42,
+        )
+
+        experiments = [
+            ("optimized", 5),
+            ("optimized", 10),
+        ]
+    else:
+        if args.context_size is None:
+            raise ValueError("Held-out context size must be frozen.")
+
+        experiments = [
+            ("baseline", args.context_size),
+            ("optimized", args.context_size),
+        ]
+
+    if subprocess.check_output(
+        ["git", "status", "--porcelain"],
+        text=True,
+    ).strip():
+        raise RuntimeError("Commit source changes before evaluation.")
+
+    manifest = {
+        "schema_version": 1,
+        "partition": args.partition,
+        "question_ids": [row["question_id"] for row in questions],
+        "experiments": [list(experiment) for experiment in experiments],
+        "project_commit": subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            text=True,
+        ).strip(),
+        "lock_sha256": sha256_file(Path("uv.lock")),
+        "config_sha256": sha256_file(args.generation_config),
+        "split_sha256": sha256_file(args.split),
+        "baseline_index_sha256": sha256_file(args.baseline_index),
+        "optimized_index_sha256": sha256_file(args.optimized_index),
+        "optimized_verification_sha256": sha256_file(args.optimized_verification),
+        "device": args.device,
+        "source_filter": None,
+    }
+
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = args.output_dir / "run_manifest.json"
+
+    if manifest_path.exists():
+        if read_json(manifest_path) != manifest:
+            raise ValueError("Resume configuration mismatch.")
+    else:
+        if any(args.output_dir.iterdir()):
+            raise ValueError("Output directory has no run manifest.")
+
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+    failure_path = args.output_dir / "failures.jsonl"
+
+    if failure_path.exists() and failure_path.stat().st_size:
+        raise RuntimeError(
+            "Unresolved previous failure. Review the failure log "
+            "and API usage ledger before resuming."
+        )
+
+    print("Partition:", args.partition)
+    print("Questions:", len(questions))
+    print("Experiments:", experiments)
+    print("Budget USD:", args.budget_usd)
+
+    dense = DenseEmbedder(
+        **optimized_config["embedding"],
+        device=args.device,
+    )
+
+    sparse = SparseEmbedder(
+        **optimized_config["sparse"],
+        avg_len=optimized_index["bm25_average_length"],
+    )
+
+    embedding = optimized_config["embedding"]
+
+    tokenizer = load_tokenizer(
+        embedding["model_id"],
+        embedding["revision"],
+    )
+
+    resources = verification["bm25_resources"]
+
+    if not resources:
+        raise ValueError("Missing BM25 resource provenance.")
+
+    for resource in resources:
+        path = Path(sparse.model._model_dir) / resource["path"]
+
+        if sha256_file(path) != resource["sha256"]:
+            raise ValueError("BM25 resource hash mismatch.")
+
+    qdrant_config = optimized_config["qdrant"]
+
+    qdrant = create_client(timeout=qdrant_config["timeout"])
+
+    llm = None
+
+    try:
+        for mode, index in (
+            ("baseline", baseline_index),
+            ("optimized", optimized_index),
+        ):
+            collection = index["collection"]
+
+            if not qdrant.collection_exists(collection):
+                raise ValueError(f"Missing collection: {mode}")
+
+            ensure_collection(
+                qdrant,
+                collection,
+                dimension=embedding["dimension"],
+                dense_name=qdrant_config["dense_vector_name"],
+                sparse_name=qdrant_config["sparse_vector_name"],
+            )
+
+            if count_points(qdrant, collection) != index["chunks"]:
+                raise ValueError(f"Point count mismatch: {mode}")
+
+        for method in ("dense", "sparse"):
+            search(
+                qdrant,
+                optimized_index["collection"],
+                "enterprise authentication documentation",
+                method=method,
+                dense_embedder=dense,
+                sparse_embedder=sparse,
+                top_k=50,
+            )
+
+        print("Index verification and warm-up: PASSED")
+
+        llm = create_llm_client(
+            base_url=config["provider"]["base_url"],
+            timeout=config["provider"]["timeout"],
+            max_retries=0,
+        )
+
+        pricing = {
+            config[section]["model"]: {
+                key: config[section][key]
+                for key in (
+                    "input_price_per_million",
+                    "output_price_per_million",
+                )
+            }
+            for section in ("generation", "judge")
+        }
+
+        budgeted = BudgetedClient(
+            llm,
+            ledger_path=args.output_dir / "api_usage.jsonl",
+            pricing=pricing,
+            budget_usd=args.budget_usd,
+            requests_per_minute=10,
+        )
+
+        summary = run_generation_benchmark(
+            questions,
+            experiments=experiments,
+            output_dir=args.output_dir,
+            qdrant_client=qdrant,
+            llm_client=budgeted,
+            dense_embedder=dense,
+            sparse_embedder=sparse,
+            tokenizer=tokenizer,
+            config=config,
+        )
+
+        print(json.dumps(summary, indent=2))
+        print("Accounted cost USD:", budgeted.spent_usd)
+        print("GENERATION EVALUATION COMPLETE")
+
+    except Exception as exc:
+        append_record(
+            args.output_dir / "failures.jsonl",
+            {
+                "error_type": type(exc).__name__,
+                "message": str(exc),
+            },
+        )
+        raise
+
+    finally:
+        qdrant.close()
+
+        if llm is not None:
+            llm.close()
+
+
+if __name__ == "__main__":
+    main()

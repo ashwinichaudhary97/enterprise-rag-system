@@ -26,3 +26,9 @@ retrieval:
 collections:
   baseline: enterprise_rag_10000_8c130cc9dfa7aa52
   optimized: enterprise_rag_10000_554da84f240f8636
+
+judge:
+  model: qwen4-max
+  max_completion_tokens: 1024
+  input_price_per_million: 1.88
+  output_price_per_million: 5.63
