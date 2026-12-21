@@ -128,3 +128,69 @@ def test_generation_with_mock_client():
     assert result.latency_ms >= 0
 
     client.chat.completions.create.assert_called_once()
+
+
+@pytest.mark.parametrize("effort", [None, "low", "medium", "high"])
+def test_reasoning_effort_forwarding(effort):
+    client = Mock()
+
+    client.chat.completions.create.return_value = SimpleNamespace(
+        model="openai/gpt-oss-120b",
+        choices=[
+            SimpleNamespace(
+                finish_reason="stop",
+                message=SimpleNamespace(
+                    content=json.dumps(
+                        {
+                            "answer": "Insufficient evidence.",
+                            "citations": [],
+                            "abstained": True,
+                        }
+                    )
+                ),
+            )
+        ],
+        usage=SimpleNamespace(
+            prompt_tokens=100,
+            completion_tokens=200,
+            completion_tokens_details=SimpleNamespace(reasoning_tokens=100),
+        ),
+    )
+
+    result = generate_answer(
+        client,
+        "What is the launch date?",
+        [],
+        reasoning_effort=effort,
+        max_completion_tokens=4096,
+    )
+
+    client.chat.completions.create.assert_called_once()
+
+    kwargs = client.chat.completions.create.call_args.kwargs
+
+    assert kwargs["max_completion_tokens"] == 4096
+    assert kwargs["response_format"] == {"type": "json_object"}
+
+    if effort is None:
+        assert "reasoning_effort" not in kwargs
+    else:
+        assert kwargs["reasoning_effort"] == effort
+
+    assert result.reasoning_tokens == 100
+    assert result.answer.abstained is True
+
+
+@pytest.mark.parametrize("effort", ["", "invalid", "HIGH", True, 1])
+def test_invalid_reasoning_effort(effort):
+    client = Mock()
+
+    with pytest.raises(ValueError, match="Unsupported reasoning effort"):
+        generate_answer(
+            client,
+            "What is the launch date?",
+            [],
+            reasoning_effort=effort,
+        )
+
+    client.chat.completions.create.assert_not_called()

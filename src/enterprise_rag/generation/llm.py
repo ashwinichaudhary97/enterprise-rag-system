@@ -133,11 +133,23 @@ def generate_answer(
     *,
     model: str = "openai/gpt-oss-120b",
     max_completion_tokens: int = 2048,
+    reasoning_effort: str | None = None,
     input_price_per_million: float = 0.025,
     output_price_per_million: float = 0.14,
 ) -> GenerationResult:
     """Generate and validate a grounded answer."""
+    if reasoning_effort is not None and reasoning_effort not in (
+        "low",
+        "medium",
+        "high",
+    ):
+        raise ValueError("Unsupported reasoning effort.")
+
     messages = build_messages(question, context)
+
+    reasoning_options = (
+        {"reasoning_effort": reasoning_effort} if reasoning_effort is not None else {}
+    )
 
     start = time.perf_counter()
 
@@ -146,6 +158,7 @@ def generate_answer(
         messages=messages,
         response_format={"type": "json_object"},
         max_completion_tokens=max_completion_tokens,
+        **reasoning_options,
     )
 
     latency_ms = (time.perf_counter() - start) * 1000

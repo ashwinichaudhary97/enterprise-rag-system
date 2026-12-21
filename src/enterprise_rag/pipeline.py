@@ -195,6 +195,11 @@ def run_pipeline(
         question,
         selected,
         model=generation_config["model"],
+        **(
+            {"reasoning_effort": generation_config["reasoning_effort"]}
+            if "reasoning_effort" in generation_config
+            else {}
+        ),
         max_completion_tokens=(generation_config["max_completion_tokens"]),
         input_price_per_million=(generation_config["input_price_per_million"]),
         output_price_per_million=(generation_config["output_price_per_million"]),
