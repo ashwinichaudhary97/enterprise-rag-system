@@ -40,7 +40,17 @@ def make_hit(rank, doc_id, text):
 
 
 @pytest.mark.parametrize("mode", ["baseline", "optimized"])
-def test_pipeline(mode, config, tokenizer, monkeypatch):
+@pytest.mark.parametrize("strategy", ["unique_document", "limited_repetition"])
+def test_pipeline(mode, strategy, config, tokenizer, monkeypatch):
+    if strategy == "unique_document":
+        config["context"]["strategy"] = strategy
+        config["context"].pop("max_chunks_per_document", None)
+
+    expected_docs = (
+        ["doc-1", "doc-2"] if strategy == "unique_document" else ["doc-1", "doc-1", "doc-2"]
+    )
+    citation = f"S{len(expected_docs)}"
+
     hits = [
         make_hit(1, "doc-1", "Atlas launches in March."),
         make_hit(2, "doc-1", "Launch preparation is underway."),
@@ -71,8 +81,8 @@ def test_pipeline(mode, config, tokenizer, monkeypatch):
     generate = Mock(
         return_value=GenerationResult(
             answer=Answer(
-                answer="Priya owns the launch [S2].",
-                citations=("S2",),
+                answer=f"Priya owns the launch [{citation}].",
+                citations=(citation,),
                 abstained=False,
             ),
             model="openai/gpt-oss-120b",
@@ -97,16 +107,15 @@ def test_pipeline(mode, config, tokenizer, monkeypatch):
         sparse_embedder=Mock(),
         tokenizer=tokenizer,
         config=config,
-        max_chunks=2,
+        max_chunks=len(expected_docs),
         source_types=["slack"],
     )
 
     assert result.mode == mode
     assert len(result.retrieval.hits) == 3
-    assert len(result.context) == 2
-    assert result.context[0].hit.doc_id == "doc-1"
-    assert result.context[1].hit.doc_id == "doc-2"
-    assert result.cited_sources[0].source_id == "S2"
+    assert len(result.context) == len(expected_docs)
+    assert [source.hit.doc_id for source in result.context] == expected_docs
+    assert result.cited_sources[0].source_id == citation
     assert result.cited_sources[0].hit.doc_id == "doc-2"
     assert result.context_tokens > 0
     assert result.total_latency_ms >= 0
@@ -130,7 +139,7 @@ def test_pipeline(mode, config, tokenizer, monkeypatch):
     generate.assert_called_once()
     selected = generate.call_args.args[2]
 
-    assert [chunk.doc_id for chunk in selected] == ["doc-1", "doc-2"]
+    assert [chunk.doc_id for chunk in selected] == expected_docs
 
 
 def test_invalid_question(config, tokenizer):

@@ -11,9 +11,10 @@ generation:
   output_price_per_million: 0.14
 
 context:
-  strategy: unique_document
+  strategy: limited_repetition
   chunk_size: 384
-  max_chunks: 10
+  max_chunks: 15
+  max_chunks_per_document: 3
 
 retrieval:
   candidate_depth: 50

@@ -134,6 +134,7 @@ def run_pipeline(
         max_chunks=chunk_limit,
         max_tokens=token_budget,
         strategy=context_config["strategy"],
+        max_chunks_per_document=context_config.get("max_chunks_per_document"),
     )
 
     hits_by_chunk = {
