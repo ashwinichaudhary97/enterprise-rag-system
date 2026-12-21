@@ -11,7 +11,7 @@ from enterprise_rag.evaluation.judge import (
 def valid_payload():
     return {
         "correctness": 0.5,
-        "covered_facts": 2,
+        "fact_decisions": [True, False, True],
         "total_claims": 4,
         "supported_claims": 3,
         "total_citation_links": 3,
@@ -28,6 +28,8 @@ def test_judgment_metrics():
     )
 
     assert result.correctness == 0.5
+    assert result.covered_facts == 2
+    assert result.fact_decisions == (True, False, True)
     assert result.fact_coverage == pytest.approx(2 / 3)
     assert result.faithfulness == pytest.approx(0.75)
     assert result.citation_support == pytest.approx(2 / 3)
@@ -36,7 +38,7 @@ def test_judgment_metrics():
 def test_undefined_ratios():
     payload = valid_payload()
     payload.update(
-        covered_facts=0,
+        fact_decisions=[],
         total_claims=0,
         supported_claims=0,
         total_citation_links=0,
@@ -55,8 +57,13 @@ def test_undefined_ratios():
     [
         {"correctness": 0.8},
         {"correctness": True},
-        {"covered_facts": 4},
-        {"covered_facts": -1},
+        {"fact_decisions": [True, False]},
+        {"fact_decisions": [True, True, True, True]},
+        {"fact_decisions": [True, 1, False]},
+        {"fact_decisions": [True, "false", False]},
+        {"fact_decisions": None},
+        {"fact_decisions": "true"},
+        {"covered_facts": 3},
         {"total_claims": 1},
         {"supported_claims": 5},
         {"supported_claims": 1.5},

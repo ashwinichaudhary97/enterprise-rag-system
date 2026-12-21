@@ -26,12 +26,21 @@ Evaluate these dimensions independently:
    an equivalent abstention can be correct.
 
 2. Fact coverage:
-   Count how many supplied reference facts are correctly conveyed.
+   Evaluate each supplied reference fact individually before counting.
+   Count a fact only if the candidate answer actually conveys it.
+   Do not credit facts merely because they appear in the evidence
+   or reference answer.
+   Count every supplied reference fact equally.
    Do not count partially correct facts.
 
 3. Faithfulness:
    Identify distinct factual claims in the candidate answer.
    Count claims supported by the retrieved evidence.
+   A claim is supported if explicitly stated or if it follows
+   through a reasonable, logically justified inference.
+   Do not require identical wording.
+   Do not accept speculation, unsupported causal explanations,
+   or assumptions that introduce new factual information.
    Reference answers are not evidence for faithfulness.
    Do not count a simple statement of insufficient evidence as a factual claim.
 
@@ -53,7 +62,9 @@ Evaluate these dimensions independently:
 
 Return only a JSON object with these exact fields:
 - correctness: 0, 0.5, or 1.
-- covered_facts: nonnegative integer.
+- fact_decisions: array of booleans, one per reference fact,
+  in the original supplied order. True means correctly conveyed.
+  Return an empty array when no reference facts are supplied.
 - total_claims: nonnegative integer.
 - supported_claims: nonnegative integer.
 - total_citation_links: nonnegative integer.
@@ -74,6 +85,7 @@ class InvalidJudgmentError(ValueError):
 class Judgment:
     correctness: float
     covered_facts: int
+    fact_decisions: tuple[bool, ...]
     total_facts: int
     total_claims: int
     supported_claims: int
@@ -122,7 +134,6 @@ def validate_judgment(
         raise InvalidJudgmentError("Invalid judge JSON.") from exc
 
     count_fields = {
-        "covered_facts",
         "total_claims",
         "supported_claims",
         "total_citation_links",
@@ -131,6 +142,7 @@ def validate_judgment(
 
     required = count_fields | {
         "correctness",
+        "fact_decisions",
         "appropriate_abstention",
         "rationale",
     }
@@ -147,8 +159,16 @@ def validate_judgment(
         if type(data[field]) is not int or data[field] < 0:
             raise InvalidJudgmentError(f"Invalid count: {field}")
 
-    if data["covered_facts"] > total_facts:
-        raise InvalidJudgmentError("Covered facts exceed reference facts.")
+    decisions = data.pop("fact_decisions")
+
+    if (
+        not isinstance(decisions, list)
+        or len(decisions) != total_facts
+        or any(type(value) is not bool for value in decisions)
+    ):
+        raise InvalidJudgmentError("Invalid reference fact decisions.")
+
+    data["covered_facts"] = sum(decisions)
 
     if data["supported_claims"] > data["total_claims"]:
         raise InvalidJudgmentError("Supported claims exceed total claims.")
@@ -164,6 +184,7 @@ def validate_judgment(
 
     return Judgment(
         total_facts=total_facts,
+        fact_decisions=tuple(decisions),
         **data,
     )
 
