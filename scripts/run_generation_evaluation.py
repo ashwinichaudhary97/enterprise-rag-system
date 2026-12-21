@@ -90,6 +90,12 @@ def main():
         help="Randomly sample this many held-out questions using seed 42.",
     )
 
+    parser.add_argument(
+        "--mode",
+        choices=["baseline", "optimized", "both"],
+        default="both",
+    )
+
     args = parser.parse_args()
 
     if args.test_size is not None:
@@ -177,10 +183,8 @@ def main():
 
     context_size = args.context_size or config["context"]["max_chunks"]
 
-    experiments = [
-        ("baseline", context_size),
-        ("optimized", context_size),
-    ]
+    modes = ["baseline", "optimized"] if args.mode == "both" else [args.mode]
+    experiments = [(mode, context_size) for mode in modes]
 
     if subprocess.check_output(
         ["git", "status", "--porcelain"],
