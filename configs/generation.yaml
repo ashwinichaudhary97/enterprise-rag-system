@@ -1,0 +1,28 @@
+provider:
+  name: qubrid
+  base_url: https://api.qubrid.com/api/v1
+  timeout: 60
+  max_retries: 2
+
+generation:
+  model: openai/gpt-oss-120b
+  max_completion_tokens: 2048
+  input_price_per_million: 0.025
+  output_price_per_million: 0.14
+
+context:
+  strategy: unique_document
+  chunk_size: 384
+  max_chunks: 5
+
+retrieval:
+  candidate_depth: 50
+  dense_name: dense
+  sparse_name: sparse
+  dense_weight: 0.25
+  sparse_weight: 0.75
+  rrf_k: 60
+
+collections:
+  baseline: enterprise_rag_10000_8c130cc9dfa7aa52
+  optimized: enterprise_rag_10000_554da84f240f8636
