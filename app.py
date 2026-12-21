@@ -381,6 +381,18 @@ def build_app():
                                     "created during a last-minute scramble before a partner call?"
                                 )
                             ],
+                            [
+                                "What performance goal was set for reducing GPU out of memory incidents in the stress tests for the windowed KV cache proposal?"
+                            ],
+                            [
+                                "What are the retention time windows for these lightweight kernel state snapshots (in-memory cache, indexed store, and any cold archive) used for post-incident diagnostics?"
+                            ],
+                            [
+                                "What is the target reduction in product manager first-touch triage time for high-touch enterprise requests when using the intake checklist and minimum implementation slate?"
+                            ],
+                            [
+                                "For regulated customer private VPC deployments, what is the tenant-facing monthly availability target for the inference endpoint?"
+                            ],
                         ],
                         inputs=[question],
                         cache_examples=False,
