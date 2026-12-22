@@ -1,0 +1,31 @@
+question_id,mode,max_chunks,generation_succeeded,judgment_succeeded,status,failure_stage,error_type,message
+qst_0005,optimized,15,True,True,evaluated,,,
+qst_0015,optimized,15,True,True,evaluated,,,
+qst_0017,optimized,15,True,True,evaluated,,,
+qst_0020,optimized,15,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0021,optimized,15,True,True,evaluated,,,
+qst_0058,optimized,15,True,True,evaluated,,,
+qst_0063,optimized,15,True,True,evaluated,,,
+qst_0071,optimized,15,True,True,evaluated,,,
+qst_0080,optimized,15,True,True,evaluated,,,
+qst_0099,optimized,15,True,True,evaluated,,,
+qst_0136,optimized,15,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0154,optimized,15,True,True,evaluated,,,
+qst_0155,optimized,15,True,True,evaluated,,,
+qst_0158,optimized,15,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0166,optimized,15,True,True,evaluated,,,
+qst_0178,optimized,15,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0200,optimized,15,True,True,evaluated,,,
+qst_0202,optimized,15,True,True,evaluated,,,
+qst_0309,optimized,15,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0312,optimized,15,True,True,evaluated,,,
+qst_0327,optimized,15,True,True,evaluated,,,
+qst_0368,optimized,15,True,True,evaluated,,,
+qst_0398,optimized,15,True,True,evaluated,,,
+qst_0411,optimized,15,True,True,evaluated,,,
+qst_0431,optimized,15,True,False,failed,judgment,InvalidJudgmentError,Unexpected judge finish reason: length
+qst_0433,optimized,15,True,False,failed,judgment,InvalidJudgmentError,Unexpected judge finish reason: length
+qst_0442,optimized,15,False,False,failed,generation,BadRequestError,Error code: 400 - This request was blocked by Qubrid's content safety check.
+qst_0469,optimized,15,True,True,evaluated,,,
+qst_0475,optimized,15,True,True,evaluated,,,
+qst_0497,optimized,15,True,True,evaluated,,,

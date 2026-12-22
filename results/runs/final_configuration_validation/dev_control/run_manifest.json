@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "evaluation_purpose": "development_optimization",
+  "budget_usd": 0.25,
+  "partition": "dev",
+  "question_ids": [
+    "qst_0005",
+    "qst_0015",
+    "qst_0017",
+    "qst_0020",
+    "qst_0021",
+    "qst_0058",
+    "qst_0063",
+    "qst_0071",
+    "qst_0080",
+    "qst_0099",
+    "qst_0136",
+    "qst_0154",
+    "qst_0155",
+    "qst_0158",
+    "qst_0166",
+    "qst_0178",
+    "qst_0200",
+    "qst_0202",
+    "qst_0309",
+    "qst_0312",
+    "qst_0327",
+    "qst_0368",
+    "qst_0398",
+    "qst_0411",
+    "qst_0431",
+    "qst_0433",
+    "qst_0442",
+    "qst_0469",
+    "qst_0475",
+    "qst_0497"
+  ],
+  "experiments": [
+    [
+      "optimized",
+      15
+    ]
+  ],
+  "project_commit": "bc49b9c2b302eca6ab22217fb032809a81e7130f",
+  "lock_sha256": "1a791708385dc585d4f145ac07ca62ba75023fdeaee37698dd07efc0e644eb51",
+  "config_sha256": "77a47ace5fbb29e6bd1dda7633afd9a23a4ad6edc47f171aec8ad9c47eff0ea5",
+  "split_sha256": "892e9c7a141b5e8535c9fabebb3d5a19955243af46bd2028f2ed3e0d07e99698",
+  "baseline_index_sha256": "ca0033c44f55bf7c4658be53df286cb3084bec76b81f33d1aac622cb3879b7ea",
+  "optimized_index_sha256": "aa09cdf7ab8e715df1708435aa7571792e172cbd202277f0579d415a5acb98c6",
+  "optimized_verification_sha256": "e8ba16e643ef95fb2517d61272fcb0977bfc8beed668f19ddf7d493811e5887d",
+  "device": "cpu",
+  "source_filter": null
+}

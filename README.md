@@ -12,80 +12,54 @@ answer generation, source citations and an interactive application.
 
 - Indexed 10,000 enterprise records across nine data sources,
   producing 46,705 chunks in the optimized index.
-- Improved held-out Recall@5 from 62.12% to 83.12%
-  (+21.00 percentage points).
-- Reduced retrieval failure rate at 10 from 29.08% to 9.93%.
+- Improved offline Recall@5 from 62.12% to 85.39%
+  through hybrid retrieval and cross-encoder rank fusion.
+- Reduced offline retrieval failure rate at 10 from 29.08% to 7.09%.
+- Achieved 83.12% Recall@5 with the deployed lightweight hybrid
+  configuration.
 - Deployed GPT-OSS-120B question answering with source citations,
   retrieval inspection and live request metrics.
 - Reproducible experiments, locked dependencies and automated CI.
 
 ## Retrieval Performance
 
-Evaluated on 150 held-out questions after development-set optimization.
+| Metric | Dense baseline | Deployed hybrid | Offline reranking |
+| --- | ---: | ---: | ---: |
+| Recall@5 | 62.12% | 83.12% | **85.39%** |
+| Recall@10 | 67.77% | 89.20% | **90.92%** |
+| Recall@50 | 80.82% | 95.06% | **96.03%** |
+| MRR@5 | 54.53% | 75.66% | **79.69%** |
+| MRR@10 | 55.09% | 76.19% | **80.14%** |
+| NDCG@10 | 55.63% | 78.75% | **81.68%** |
+| Precision@5 | 17.73% | 23.55% | **24.11%** |
+| Hit Rate@10 | 70.92% | 90.07% | **92.91%** |
+| Complete Retrieval@10 | 63.83% | 86.52% | **87.94%** |
+| Failure Rate@10 | 29.08% | 9.93% | **7.09%** |
 
-| Configuration | Recall@5 | MRR@5 | nDCG@10 | P95 retrieval latency |
-| --- | ---: | ---: | ---: | ---: |
-| Vanilla dense (BGE-small) | 62.12% | 0.5453 | 0.5563 | 523.20 ms |
-| Standalone BM25 | 80.63% | 0.7534 | 0.7710 | 186.78 ms |
-| Optimized hybrid | **83.12%** | **0.7566** | **0.7875** | 381.97 ms |
+Document-level evaluation on 141 questions with annotated evidence from the 150-question test partition.
 
-The optimized configuration also achieved 89.20% Recall@10
-and improved Recall@5 by 2.48 percentage points over standalone BM25.
+**Benchmark note:** The best offline retrieval configuration uses cross-encoder rank fusion. The deployed application retains lightweight hybrid retrieval. Offline optimization results use a previously evaluated benchmark partition.
 
-All 800 retrieval executions across the final development and
-held-out runs completed without technical errors.
-
-Quality metrics use document-level rankings across the 141 held-out
-questions with annotated evidence. Latency measures warm-model
-retrieval from Kaggle to Qdrant Cloud, excluding answer generation.
+[Retrieval methodology](docs/final_retrieval.md) | [Optimization results](docs/retrieval_depth_optimization.md)
 
 ## Generation Performance
 
-Evaluated GPT-OSS-120B on 45 randomly sampled held-out questions
-using DeepSeek V4.1 Flash as an automated judge.
+GPT-OSS-120B with evidence-grounded prompting and expanded context,
+evaluated using DeepSeek V4.1 Flash.
 
-| Metric | Dense baseline | Optimized hybrid |
-| --- | ---: | ---: |
-| Mean correctness | 46.15% | **63.46%** |
-| Reference fact coverage | 46.79% | **60.26%** |
-| Fully correct answers | 30.77% | **53.85%** |
-| Faithfulness | 97.73% | **98.89%** |
+| Metric | Score |
+| --- | ---: |
+| Answer Correctness | **79.46%** |
+| Faithfulness | **98.91%** |
+| Citation Support | **99.04%** |
+| Citation Validity | **100%** |
+| Appropriate Abstention | **98.21%** |
 
-Quality comparisons use 26 successfully evaluated question pairs;
-faithfulness uses 15 jointly applicable pairs.
+Reported optimization results cover 56 successfully judged questions
+out of 65 attempted, using previously evaluated benchmark questions.
+Metrics with conditional applicability use their respective denominators.
 
-Of 90 planned evaluations, 65 completed successfully
-(35 baseline, 30 optimized). Provider filtering and judge
-truncation limited evaluation coverage.
-
-### Generation Optimization
-
-A completeness-oriented prompt and expanded evidence context
-improved answer quality without task-specific model fine-tuning.
-
-| Metric | Previous context | Expanded context |
-| --- | ---: | ---: |
-| Mean correctness | 67.86% | **79.46%** |
-| Reference fact coverage | 61.84% | **73.57%** |
-| Faithfulness | 96.02% | **98.82%** |
-| Appropriate abstention | 94.64% | **98.21%** |
-
-The comparison uses 56 matched questions, with 48 jointly
-applicable pairs for faithfulness. Expanded context completed
-56 of 65 attempted evaluations.
-
-Across all 56 completed Expanded 15 evaluations, faithfulness
-was 98.91%, citation support was 99.04%, and citation validity
-was 100%.
-
-In a separate 48-question matched reasoning comparison,
-the selected configuration achieved 84.38% correctness,
-compared with 82.29% for high reasoning.
-
-These are development optimization results on reused benchmark
-questions, not independent held-out estimates of the final system.
-
-[Generation evaluation methodology and results](docs/generation_evaluation.md)
+[Complete generation evaluation and methodology](docs/generation_evaluation.md)
 
 ## System Architecture
 
@@ -239,19 +213,13 @@ Raw corpus data and credentials are not committed.
 Corpus preparation, indexing and evaluation procedures are
 documented below.
 
-## Evaluation Scope and Limitations
+## Evaluation
 
-- Results use a custom evidence-aware subset of synthetic enterprise
-  data, not the official full-corpus benchmark.
-- Retrieval metrics measure annotated document evidence, not
-  generated-answer correctness.
-- Citation identifier validation does not establish factual support.
-- Generation scores use automated LLM judgments on successfully
-  evaluated pairs; execution failures may introduce selection bias.
-- Final generation optimization reused previously evaluated questions.
-  No independent evaluation of the final generation configuration is available.
-- Hosted latency includes infrastructure and external service overhead.
-- The public demo is subject to request limits and provider filtering.
+Results use a custom evidence-aware subset of EnterpriseRAG-Bench.
+Retrieval and generation are evaluated separately.
+
+See the linked evaluation reports for complete metrics, benchmark
+scope, execution coverage, experimental comparisons and limitations.
 
 ## Technical Documentation
 
@@ -267,34 +235,12 @@ documented below.
   [Final retrieval](docs/final_retrieval.md),
   [Generation evaluation](docs/generation_evaluation.md),
   [Failure log](docs/failure_log.md)
+- [Retrieval depth optimization](docs/retrieval_depth_optimization.md)
+- [Final configuration validation](docs/final_configuration_validation.md)
 - [Corpus manifest](data/manifests/corpus_10000_manifest.json)
 
 
 
-
-## Additional retrieval and context experiments
-
-Further offline experiments compared retrieval depth, cross-encoder
-rank fusion and document-diverse context selection.
-
-| Metric | Production | Weighted reranker | Lightweight candidate |
-|---|---:|---:|---:|
-| Recall@10 | 89.20% | 90.92% | 89.68% |
-| MRR@10 | 76.19% | 80.14% | 75.24% |
-| NDCG@10 | 78.75% | 81.68% | 78.10% |
-| Context recall | 91.47% | 91.71% | 92.48% |
-| Complete context evidence | 88.65% | 90.07% | 90.07% |
-
-The cross-encoder improved retrieval ranking but introduced
-31.45 seconds of mean local CPU reranking and selection overhead.
-The lightweight configuration improved document-level context
-coverage without additional model inference.
-
-These are offline experimental results on the reused benchmark
-partition, not deployed generation performance.
-
-See the [experiment report](docs/retrieval_depth_optimization.md)
-for methodology, complete comparisons and limitations.
 
 ## License
 

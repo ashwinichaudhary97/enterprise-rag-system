@@ -207,3 +207,8 @@ original test questions.
 
 Original aggregate and matched comparison CSV files are
 available in [generation optimization results](../results/runs/generation_optimization/).
+
+
+## Final configuration validation
+
+See [final configuration validation](final_configuration_validation.md) for the paired development comparison and extended benchmark coverage.
