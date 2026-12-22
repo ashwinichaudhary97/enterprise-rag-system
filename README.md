@@ -269,6 +269,33 @@ documented below.
   [Failure log](docs/failure_log.md)
 - [Corpus manifest](data/manifests/corpus_10000_manifest.json)
 
+
+
+
+## Additional retrieval and context experiments
+
+Further offline experiments compared retrieval depth, cross-encoder
+rank fusion and document-diverse context selection.
+
+| Metric | Production | Weighted reranker | Lightweight candidate |
+|---|---:|---:|---:|
+| Recall@10 | 89.20% | 90.92% | 89.68% |
+| MRR@10 | 76.19% | 80.14% | 75.24% |
+| NDCG@10 | 78.75% | 81.68% | 78.10% |
+| Context recall | 91.47% | 91.71% | 92.48% |
+| Complete context evidence | 88.65% | 90.07% | 90.07% |
+
+The cross-encoder improved retrieval ranking but introduced
+31.45 seconds of mean local CPU reranking and selection overhead.
+The lightweight configuration improved document-level context
+coverage without additional model inference.
+
+These are offline experimental results on the reused benchmark
+partition, not deployed generation performance.
+
+See the [experiment report](docs/retrieval_depth_optimization.md)
+for methodology, complete comparisons and limitations.
+
 ## License
 
 [MIT](LICENSE)

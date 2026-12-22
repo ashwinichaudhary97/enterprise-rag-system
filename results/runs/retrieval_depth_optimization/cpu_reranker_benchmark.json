@@ -1,0 +1,137 @@
+{
+  "summary": {
+    "device": "cpu",
+    "questions": 10,
+    "sample_seed": 42,
+    "model_load_seconds": 31.228396399877965,
+    "memory_before_model": {
+      "rss_mib": 378.4,
+      "peak_rss_mib": 378.4
+    },
+    "memory_after_model": {
+      "rss_mib": 721.07,
+      "peak_rss_mib": 725.11
+    },
+    "mean_candidates": 180.9,
+    "mean_ms": 31451.55901000835,
+    "p50_ms": 29994.937350042164,
+    "p95_ms": 39444.23373511527,
+    "max_ms": 40855.996100232005,
+    "peak_rss_mib": 1113.34,
+    "mean_selected_chunks": 15.0,
+    "mean_context_tokens": 5714.0,
+    "paid_api_calls": 0
+  },
+  "per_question": [
+    {
+      "question_id": "qst_0469",
+      "candidate_count": 191,
+      "scoring_ms": 26851.425100117922,
+      "total_ms": 26852.338999975473,
+      "selected_chunks": 15,
+      "unique_docs": 15,
+      "context_tokens": 5760,
+      "rss_mib": 944.17,
+      "peak_rss_mib": 1076.09
+    },
+    {
+      "question_id": "qst_0080",
+      "candidate_count": 155,
+      "scoring_ms": 25477.50849975273,
+      "total_ms": 25478.109600022435,
+      "selected_chunks": 15,
+      "unique_docs": 15,
+      "context_tokens": 5760,
+      "rss_mib": 988.45,
+      "peak_rss_mib": 1103.95
+    },
+    {
+      "question_id": "qst_0015",
+      "candidate_count": 196,
+      "scoring_ms": 26276.0665002279,
+      "total_ms": 26276.48130012676,
+      "selected_chunks": 15,
+      "unique_docs": 15,
+      "context_tokens": 5710,
+      "rss_mib": 1028.33,
+      "peak_rss_mib": 1103.95
+    },
+    {
+      "question_id": "qst_0200",
+      "candidate_count": 196,
+      "scoring_ms": 29032.915099989623,
+      "total_ms": 29033.521899953485,
+      "selected_chunks": 15,
+      "unique_docs": 15,
+      "context_tokens": 5760,
+      "rss_mib": 985.55,
+      "peak_rss_mib": 1113.34
+    },
+    {
+      "question_id": "qst_0178",
+      "candidate_count": 191,
+      "scoring_ms": 33875.547900330275,
+      "total_ms": 33876.124599948525,
+      "selected_chunks": 15,
+      "unique_docs": 15,
+      "context_tokens": 5760,
+      "rss_mib": 603.27,
+      "peak_rss_mib": 1113.34
+    },
+    {
+      "question_id": "qst_0158",
+      "candidate_count": 184,
+      "scoring_ms": 28208.169300109148,
+      "total_ms": 28208.729499951005,
+      "selected_chunks": 15,
+      "unique_docs": 15,
+      "context_tokens": 5760,
+      "rss_mib": 461.32,
+      "peak_rss_mib": 1113.34
+    },
+    {
+      "question_id": "qst_0099",
+      "candidate_count": 189,
+      "scoring_ms": 30955.6391001679,
+      "total_ms": 30956.352800130844,
+      "selected_chunks": 15,
+      "unique_docs": 15,
+      "context_tokens": 5760,
+      "rss_mib": 514.69,
+      "peak_rss_mib": 1113.34
+    },
+    {
+      "question_id": "qst_0071",
+      "candidate_count": 162,
+      "scoring_ms": 35258.580800145864,
+      "total_ms": 35259.18889977038,
+      "selected_chunks": 15,
+      "unique_docs": 15,
+      "context_tokens": 5743,
+      "rss_mib": 527.6,
+      "peak_rss_mib": 1113.34
+    },
+    {
+      "question_id": "qst_0497",
+      "candidate_count": 175,
+      "scoring_ms": 37718.14770018682,
+      "total_ms": 37718.74639997259,
+      "selected_chunks": 15,
+      "unique_docs": 15,
+      "context_tokens": 5432,
+      "rss_mib": 378.44,
+      "peak_rss_mib": 1113.34
+    },
+    {
+      "question_id": "qst_0398",
+      "candidate_count": 170,
+      "scoring_ms": 40855.39260040969,
+      "total_ms": 40855.996100232005,
+      "selected_chunks": 15,
+      "unique_docs": 15,
+      "context_tokens": 5695,
+      "rss_mib": 348.24,
+      "peak_rss_mib": 1113.34
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "status": "complete",
+  "partition": "test",
+  "total_questions": 150,
+  "eligible_questions": 141,
+  "configuration_selected_on": "dev",
+  "baseline_reproduction": "passed",
+  "index_fingerprint": "554da84f240f8636ad3b68c55d79d3cc74a5510a635c776d6501a8b161488559",
+  "index_manifest_sha256": "aa09cdf7ab8e715df1708435aa7571792e172cbd202277f0579d415a5acb98c6",
+  "benchmark_split_sha256": "892e9c7a141b5e8535c9fabebb3d5a19955243af46bd2028f2ed3e0d07e99698",
+  "configuration": {
+    "candidate_depth": 100,
+    "dense_weight": 0.25,
+    "sparse_weight": 0.75,
+    "hybrid_rank_weight": 0.75,
+    "semantic_rank_weight": 0.25,
+    "rrf_k": 60,
+    "max_chunks_per_document": 1,
+    "max_chunks": 15,
+    "max_tokens": 5760
+  },
+  "context_comparison": {
+    "improved": 3,
+    "regressed": 1,
+    "unchanged": 137
+  },
+  "paid_api_calls": 0,
+  "files": {
+    "context_comparison.csv": "dda3d0186e3eb26a4fd677fd56531133305a545440c1f6286a5fa7e230df8730",
+    "context_per_question.csv": "1e0904e03198c3e6d6fd3a01630ea6691a32a4d28c5a695b135fdb0830fdea41",
+    "lightweight_context_comparison.csv": "4b03eb45dec72f322b74d78c689a8965d1c6d7c88cfaf903cc8f459f67040c1e",
+    "lightweight_paired_context.csv": "9a655ed647dd7464e5ed5c7fbce6ac7092425b8dab6d3f8add4f6b5d7b401b86",
+    "lightweight_per_question.csv": "f14fdba67efebcf116bd7071d9a530d8c2573fe1801879a3093526267ea04ad6",
+    "lightweight_retrieval_comparison.csv": "9c8b7ae8695af46e71808a57f0f3ca607c0b593ede720fb8f653068a6ef9d4e9",
+    "paired_context_recall.csv": "da7a2afde02cad6b358fc44c172cfe10115f01d8b225dd17b999806c0dd5d697",
+    "retrieval_comparison.csv": "69d980d2db889d84ab049b2f739b26f55c3f6feed72fb2fe9bb209be9e2ece17",
+    "retrieval_per_question.csv": "f6e208028a0551183e81bb1dea3fe5a9f3ca2a2ee1861dac6bf73fe6533837f7",
+    "scores.jsonl": "419eed78835dc69a6d36d2cd5e0ab2961a267257dfaefa27bef093b3b05081c1"
+  },
+  "lightweight_comparison": {
+    "partition": "test",
+    "questions": 150,
+    "eligible_questions": 141,
+    "configurations": [
+      {
+        "candidate_depth": 50,
+        "max_chunks_per_document": 1,
+        "reranker": false
+      },
+      {
+        "candidate_depth": 100,
+        "max_chunks_per_document": 1,
+        "reranker": false
+      }
+    ],
+    "paid_api_calls": 0,
+    "new_retrieval_calls": 0,
+    "new_semantic_scoring_calls": 0
+  }
+}
