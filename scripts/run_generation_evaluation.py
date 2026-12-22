@@ -48,7 +48,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--budget-usd", type=float, required=True)
     parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--context-size", type=int, choices=[5, 10])
+    parser.add_argument("--context-size", type=int, choices=[5, 10, 15, 20])
     parser.add_argument("--pilot-size", type=int, default=20)
 
     parser.add_argument(
@@ -90,7 +90,19 @@ def main():
         help="Randomly sample this many held-out questions using seed 42.",
     )
 
+    parser.add_argument(
+        "--mode",
+        choices=["baseline", "optimized", "both"],
+        default="both",
+    )
+    parser.add_argument("--question-ids-file", type=Path)
+
     args = parser.parse_args()
+
+    if args.question_ids_file is not None and (
+        args.test_size is not None or args.partition != "test"
+    ):
+        parser.error("Explicit question IDs require an unsampled test partition.")
 
     if args.test_size is not None:
         if args.partition != "test":
@@ -175,11 +187,25 @@ def main():
             seed=42,
         )
 
+    if args.question_ids_file is not None:
+        ids = read_json(args.question_ids_file)
+
+        if (
+            not isinstance(ids, list)
+            or not ids
+            or any(not isinstance(value, str) for value in ids)
+            or len(ids) != len(set(ids))
+            or not set(ids) <= selected_ids
+        ):
+            raise ValueError("Invalid explicit question IDs.")
+
+        by_id = {row["question_id"]: row for row in questions}
+        questions = [by_id[value] for value in ids]
+
     context_size = args.context_size or config["context"]["max_chunks"]
 
     experiments = [
-        ("baseline", context_size),
-        ("optimized", context_size),
+        (mode, context_size) for mode in ("baseline", "optimized") if args.mode in ("both", mode)
     ]
 
     if subprocess.check_output(
@@ -190,6 +216,12 @@ def main():
 
     manifest = {
         "schema_version": 1,
+        "evaluation_purpose": (
+            "development_optimization"
+            if args.question_ids_file is not None or args.partition == "dev"
+            else "heldout_evaluation"
+        ),
+        "budget_usd": args.budget_usd,
         "partition": args.partition,
         "question_ids": [row["question_id"] for row in questions],
         "experiments": [list(experiment) for experiment in experiments],
