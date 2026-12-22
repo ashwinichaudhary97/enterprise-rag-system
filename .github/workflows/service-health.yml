@@ -1,0 +1,35 @@
+name: Service Health Check
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+
+    steps:
+      - name: Check Qdrant collection
+        env:
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+        run: |
+          curl --fail --silent --show-error \
+            --max-time 30 \
+            -H "api-key: $QDRANT_API_KEY" \
+            "${QDRANT_URL%/}/collections/enterprise_rag_10000_554da84f240f8636" \
+            --output /dev/null
+          echo "Qdrant collection is accessible."
+
+      - name: Check Hugging Face runtime
+        if: always()
+        run: |
+          curl --fail --silent --show-error \
+            --max-time 30 \
+            "https://huggingface.co/api/spaces/ashwini786/enterprise-rag-system/runtime"
+          echo
