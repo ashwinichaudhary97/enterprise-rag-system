@@ -24,11 +24,11 @@ Technical findings and evidence-driven engineering decisions.
 
 Supporting analysis:
 
-- [Corpus analysis](EVALUATION_METHODOLOGY.md#corpus-analysis)
-- [Corpus preparation](EVALUATION_METHODOLOGY.md#corpus-preparation)
-- [Baseline retrieval](EVALUATION_METHODOLOGY.md#baseline-retrieval)
-- [Chunking experiments](EVALUATION_METHODOLOGY.md#chunking-experiment)
-- [Reranking experiments](EVALUATION_METHODOLOGY.md#reranking-experiment)
-- [Final retrieval evaluation](EVALUATION_METHODOLOGY.md#final-retrieval)
+- [Corpus analysis](README.md#corpus-analysis)
+- [Corpus preparation](README.md#corpus-preparation)
+- [Baseline retrieval](README.md#baseline-retrieval)
+- [Chunking experiments](README.md#chunking-experiment)
+- [Reranking experiments](README.md#reranking-experiment)
+- [Final retrieval evaluation](README.md#final-retrieval)
 
-See [evaluation methodology](EVALUATION_METHODOLOGY.md) for execution coverage and benchmark limitations.
+See [evaluation methodology](README.md#evaluation-methodology) for execution coverage and benchmark limitations.
