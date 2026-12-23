@@ -1,246 +1,306 @@
-# Enterprise RAG System
+<h1 align="center">Enterprise RAG System</h1>
+<p align="center">Hybrid Retrieval · Evidence-Grounded Generation · Cloud Deployment</p>
+<p align="center">
+<img src="https://img.shields.io/badge/Python-3.11-blue" alt="Python">
+<img src="https://img.shields.io/badge/Qdrant-Cloud-red" alt="Qdrant">
+<img src="https://img.shields.io/badge/BGE-BM25-blue" alt="BGE and BM25">
+<img src="https://img.shields.io/badge/GPT--OSS-120B-purple" alt="GPT-OSS">
+<img src="https://img.shields.io/badge/Gradio-Hugging%20Face-orange" alt="Gradio">
+<img src="https://img.shields.io/badge/Tests-245%20passed-green" alt="Tests">
+<img src="https://img.shields.io/badge/License-MIT-green" alt="MIT">
+</p>
+<p align="center"><a href="https://ashwini786-enterprise-rag-system.hf.space">Live Demo</a> · <a href="https://github.com/ashwinichaudhary97/enterprise-rag-system">Source Code</a></p>
 
-An end-to-end retrieval-augmented generation system for enterprise
-question answering, combining dense and sparse retrieval, grounded
-answer generation, source citations and an interactive application.
+## 📌 Overview
 
-[Live Demo](https://huggingface.co/spaces/ashwini786/enterprise-rag-system) |
-[Evaluation Results](results/final_evaluation.csv) |
-[Architecture](docs/deployment.md)
+End-to-end enterprise question answering using dense and sparse retrieval, weighted rank fusion, document-aware context selection and grounded generation with source citations.
 
-## Highlights
+| Records | Indexed chunks | Sources | Benchmark questions | Retrieval configurations | Passing tests |
+|---:|---:|---:|---:|---:|---:|
+| 10,000 | 46,705 | 9 | 500 | 39 | 245 |
 
-- Indexed 10,000 enterprise records across nine data sources,
-  producing 46,705 chunks in the optimized index.
-- Improved offline Recall@5 from 62.12% to 85.39%
-  through hybrid retrieval and cross-encoder rank fusion.
-- Reduced offline retrieval failure rate at 10 from 29.08% to 7.09%.
-- Achieved 83.12% Recall@5 with the deployed lightweight hybrid
-  configuration.
-- Deployed GPT-OSS-120B question answering with source citations,
-  retrieval inspection and live request metrics.
-- Reproducible experiments, locked dependencies and automated CI.
+## 📊 Key results
 
-## Retrieval Performance
+| Metric | Baseline | Selected / best measured |
+|---|---:|---:|
+| Recall@5 (deployed retrieval) | 62.12% | **83.12%** |
+| Recall@5 (offline rank fusion) | 62.12% | **85.39%** |
+| Answer correctness (context expansion) | 67.86% | **79.46%** |
+| Faithfulness (matched applicable answers) | 96.02% | **98.82%** |
+| Citation validity | 100% | 100% |
 
-| Metric | Dense baseline | Deployed hybrid | Offline reranking |
-| --- | ---: | ---: | ---: |
-| Recall@5 | 62.12% | 83.12% | **85.39%** |
-| Recall@10 | 67.77% | 89.20% | **90.92%** |
-| Recall@50 | 80.82% | 95.06% | **96.03%** |
-| MRR@5 | 54.53% | 75.66% | **79.69%** |
-| MRR@10 | 55.09% | 76.19% | **80.14%** |
-| NDCG@10 | 55.63% | 78.75% | **81.68%** |
-| Precision@5 | 17.73% | 23.55% | **24.11%** |
-| Hit Rate@10 | 70.92% | 90.07% | **92.91%** |
-| Complete Retrieval@10 | 63.83% | 86.52% | **87.94%** |
-| Failure Rate@10 | 29.08% | 9.93% | **7.09%** |
+## 🔍 Final retrieval ablation
 
-Document-level evaluation on 141 questions with annotated evidence from the 150-question test partition.
+| Configuration | R@5 | R@10 | MRR@10 | NDCG@10 | Failure@10 | P50 |
+|---|---:|---:|---:|---:|---:|---:|
+| Dense Top 50 | 62.12 | 67.77 | 55.09 | 55.63 | 29.08 | 198 ms |
+| BM25 Top 50 | 80.63 | 86.58 | 75.84 | 77.10 | 12.06 | 185 ms |
+| Hybrid 25:75 Top 50 (deployed) | 83.12 | 89.20 | 76.19 | 78.75 | 9.93 | 378 ms |
+| Hybrid 25:75 Top 100 | 83.83 | 89.68 | 75.24 | 78.10 | 9.22 | 492 ms |
+| Hybrid + cross-encoder rank fusion (offline) | **85.39** | **90.92** | **80.14** | **81.68** | **7.09** | 29.99 s* |
 
-**Benchmark note:** The best offline retrieval configuration uses cross-encoder rank fusion. The deployed application retains lightweight hybrid retrieval. Offline optimization results use a previously evaluated benchmark partition.
+Ranking scores are percentages on 141 evidence-bearing questions from the 150-question test partition. Offline rank fusion improves Recall@5 by 23.27 pp over dense retrieval. The deployed configuration retains lightweight hybrid retrieval.
 
-[Retrieval methodology](docs/final_retrieval.md) | [Optimization results](docs/retrieval_depth_optimization.md)
+*CPU reranking and context selection only; other latency values measure live retrieval in their respective benchmark runs.*
 
-## Generation Performance
+## 🧠 Final generation ablation
 
-GPT-OSS-120B with evidence-grounded prompting and expanded context,
-evaluated using DeepSeek V4.1 Flash.
+| Experiment | Correctness before | After | Matched questions | Decision |
+|---|---:|---:|---:|---|
+| Dense → hybrid | 46.15% | 63.46% | 26 | Selected |
+| Completeness prompt | 66.67% | 69.17% | 60 | Selected |
+| Context 10 → 15 chunks | 67.86% | **79.46%** | 56 | Selected |
+| Cross-encoder augmentation | 79.63% | 82.41% | 54 | Rejected |
+| High reasoning | 84.38% | 82.29% | 48 | Rejected |
+| Question-aware selector + prompt | 80.77% | 78.85% | 52 | Rejected |
+| Additional prompt revision | 52.27% | 45.45% | 22 | Rejected |
+| Depth 100, document cap 1 | 97.37% | 89.47% | 19 | Rejected |
 
-| Metric | Score |
-| --- | ---: |
-| Answer Correctness | **79.46%** |
-| Faithfulness | **98.91%** |
-| Citation Support | **99.04%** |
-| Citation Validity | **100%** |
-| Appropriate Abstention | **98.21%** |
+Each row is a paired comparison within its own cohort, not a sequential score progression. The selected configuration balances answer completeness, faithfulness and inference overhead.
 
-Reported optimization results cover 56 successfully judged questions
-out of 65 attempted, using previously evaluated benchmark questions.
-Metrics with conditional applicability use their respective denominators.
+### Context expansion results
 
-[Complete generation evaluation and methodology](docs/generation_evaluation.md)
+| Metric | Before | After |
+|---|---:|---:|
+| Correctness | 67.86% | 79.46% |
+| Reference fact coverage | 61.84% | 73.57% |
+| Fully correct answers | 53.57% | 69.64% |
+| Faithfulness | 96.02% | 98.82% |
+| Citation support | 100% | 98.96% |
+| Citation validity | 100% | 100% |
+| Appropriate abstention | 94.64% | 98.21% |
+| Mean context tokens | 3,699 | 5,551 |
 
-## System Architecture
+56 matched questions; faithfulness and citation support use 48 applicable pairs.
 
-Offline indexing:
+### Extended generation evaluation
 
-    EnterpriseRAG-Bench
-            |
-    Corpus selection and normalization
-            |
-    Token-aware chunking and metadata enrichment
-            |
-      BGE dense + BM25 sparse
-            |
-        Qdrant Cloud
+| Metric | Initial run | Extended run |
+|---|---:|---:|
+| Valid judgments | 56/65 | 99/150 |
+| Correctness | 79.46% | 75.76% |
+| Fact coverage | 73.57% | 72.62% |
+| Fully correct | 69.64% | 64.65% |
+| Faithfulness | 98.91% | 96.45% |
+| Citation support | 99.04% | 97.66% |
+| Citation validity | 100% | 100% |
+| Appropriate abstention | 98.21% | 97.98% |
 
-Online inference (optimized mode):
+All 150 questions were attempted; quality scores are conditional on valid automated judgments. See [evaluation methodology and limitations](docs/evaluation_methodology.md) for benchmark scope, comparison protocols and evaluation independence.
 
-    User question + optional source filters
-            |
-      Dense top 50 + Sparse top 50
-            |
-      Weighted Reciprocal Rank Fusion
-            |
-      Document-aware context selection
-            |
-      GPT-OSS-120B
-            |
-      Response and citation validation
-            |
-      Gradio application
+## 🏗️ Architecture
 
-### Implementation
+```mermaid
+flowchart TD
+ A[EnterpriseRAG-Bench] --> B[Corpus selection and normalization]
+ B --> C[384-token chunks / overlap 48]
+ C --> D[Title and source metadata]
+ D --> E[BGE dense vectors]
+ D --> F[BM25 sparse vectors]
+ E --> G[(Qdrant Cloud)]
+ F --> G
+ Q[User question] --> H[Dense Top 50]
+ Q --> I[BM25 Top 50]
+ G --> H
+ G --> I
+ H --> J[Weighted RRF 25:75]
+ I --> J
+ J --> K[Context: 15 chunks / cap 3]
+ K --> L[GPT-OSS-120B]
+ L --> M[Response and citation validation]
+ M --> N[Gradio application]
+```
 
-- Fixed 384-token chunks with 48-token overlap.
-- BGE-small-en-v1.5 dense embeddings (384 dimensions)
-  and BM25 sparse representations.
-- Title and source metadata enrichment in both retrieval branches.
-- Weighted Reciprocal Rank Fusion (25:75 dense-to-sparse).
-- Up to 15 context chunks, with a maximum of three per document,
-  exact-text deduplication and a 5,760-token content budget.
-- Evidence-grounded prompts, insufficient-evidence abstention
-  and structured response validation.
-- Deterministic record identities, batched idempotent indexing,
-  bounded API retries and request timeouts.
+Offline indexing is separate from online inference. The application and evaluation scripts share the same core package.
 
-## Interactive Application
+## 🛠️ Technology stack
 
-The public demo provides baseline dense and optimized hybrid modes,
-multi-source filtering, cited answers, supporting evidence excerpts,
-ranked retrieval results and selected generation context.
+| Component | Technology |
+|---|---|
+| Language and data | Python, Hugging Face Datasets, Apache Arrow, SQLite FTS5 |
+| Dense / sparse embeddings | BGE-small-en-v1.5, FastEmbed BM25 |
+| Vector database | Qdrant Cloud |
+| Reranker (experimental) | ms-marco-MiniLM-L-6-v2 |
+| Generator / judge | GPT-OSS-120B / DeepSeek V4.1 Flash |
+| Inference | Qubrid, OpenAI-compatible API |
+| UI and hosting | Gradio, Hugging Face Spaces |
+| Experiment compute | Kaggle CPU and Tesla T4 |
+| Tooling | uv, pytest, Ruff, GitHub Actions |
 
-It also displays retrieval and generation latency, token usage,
-estimated inference cost and retrieval and generation benchmark results.
+## 📂 Dataset and preparation
 
-Hosted on Hugging Face Spaces using Gradio, Qdrant Cloud
-and Qubrid inference, with server-side credentials and request limits.
+[EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) contains 511,962 records across Slack, Gmail, Linear, Google Drive, Confluence, Jira, HubSpot, GitHub and Fireflies.
 
-## Dataset
+| Corpus selection | Records |
+|---|---:|
+| Mandatory evidence | 723 |
+| BM25-related | 4,000 |
+| Seeded background | 5,277 |
+| Total | 10,000 |
 
-Built an evidence-aware subset of
-[Onyx EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench).
+All 722 annotated evidence IDs are included. Conflicting document versions are preserved using deterministic record identities. Related-record mining uses development questions only; gold answers are not indexed.
 
-| Metric | Result |
-| --- | ---: |
-| Source corpus | 511,962 records |
-| Selected corpus | 10,000 records |
-| Enterprise data sources | 9 |
-| Benchmark questions | 500 |
-| Annotated evidence IDs included in corpus | 100% |
-| Optimized index | 46,705 chunks |
+| Partition | Questions | Annotated evidence |
+|---|---:|---:|
+| Development | 350 | 329 |
+| Test | 150 | 141 |
 
-Sources: Slack, Gmail, Linear, Google Drive, HubSpot,
-Fireflies, GitHub, Jira and Confluence.
+Grouped stratification with seed 42 separates annotated evidence IDs. This is a custom evidence-aware subset, not the official full-corpus leaderboard. Corpus preparation took 36.49 minutes on Kaggle CPU.
 
-Corpus construction combines annotated evidence, BM25-based
-related-record mining using development questions and seeded
-background sampling. A stratified 70:30 development/test split
-separates annotated evidence IDs between partitions.
+## 🧩 Chunking and indexing
 
-## Retrieval Optimization
+Conservative normalization recovers serialized email lists while preserving raw content; 12.29% of selected records were affected. Source-aware alternatives recognize email headers, speaker boundaries, timestamps, headings and paragraphs.
 
-| Development configuration | Recall@5 | MRR@5 | nDCG@10 |
-| --- | ---: | ---: | ---: |
-| Vanilla dense | 56.20% | 0.4745 | 0.5004 |
-| Standalone BM25 | 71.31% | 0.6448 | 0.6630 |
-| Weighted hybrid | 73.74% | 0.6338 | 0.6634 |
-| + Normalization | 73.47% | 0.6326 | 0.6645 |
-| + Metadata enrichment | 75.73% | 0.6799 | 0.7031 |
+| Strategy | Chunks | R@5 | R@10 | MRR@10 | NDCG@10 |
+|---|---:|---:|---:|---:|---:|
+| Raw fixed | 47,670 | 73.74 | 81.58 | 64.10 | 66.34 |
+| Normalized fixed | 46,705 | 73.47 | 81.99 | 64.09 | 66.45 |
+| Source-aware 75% | 49,206 | 71.72 | 81.92 | 63.70 | 66.26 |
+| Source-aware 50% | 51,940 | 72.09 | 82.46 | 62.86 | 65.79 |
 
-Controlled experiments covered chunking, normalization, metadata,
-fusion weights, cross-encoder reranking and context selection.
+Development hybrid results, in percentages. Normalized fixed chunking retains competitive ranking with 10.08% fewer chunks than source-aware 50%.
 
-The selected configuration retains fixed chunking and weighted hybrid
-retrieval without cross-encoder reranking, balancing evidence coverage,
-ranking quality and retrieval cost.
+| Index parameter | Value |
+|---|---|
+| Chunk size / overlap | 384 / 48 tokens |
+| Dense dimensions / similarity | 384 / cosine |
+| Model input limit | 512 tokens |
+| Dense / sparse batch size | 64 / 256 |
+| BM25 k1 / b | 1.2 / 0.75 |
+| Metadata prefix limit | 64 tokens |
+| Sparse IDF | Qdrant server-side |
+| Payload indexes | Document ID, source type |
 
-[Development results](results/retrieval_summary.csv) |
-[Ablation study](results/ablation.csv) |
-[Experiment registry](results/experiment_registry.csv) |
-[Evaluation methodology](docs/final_retrieval.md)
+Deterministic point IDs and verified manifests enable repeatable batched upserts. Dataset and embedding model revisions are pinned.
 
-## Technology Stack
+## 🔬 Retrieval optimization
 
-Python, Hugging Face Datasets, Apache Arrow, SQLite FTS5,
-scikit-learn, Sentence Transformers, BGE, FastEmbed, BM25,
-Qdrant Cloud, GPT-OSS-120B, OpenAI-compatible API, Qubrid,
-Gradio, Hugging Face Spaces (CPU-first inference), Kaggle,
-uv, Ruff, pytest and GitHub Actions.
+### Progressive development ablation
 
-## Repository Structure
+| Configuration | R@5 | R@10 | MRR@10 | NDCG@10 | Failure@10 |
+|---|---:|---:|---:|---:|---:|
+| Raw dense | 56.20 | 64.80 | 48.57 | 50.04 | 29.48 |
+| Raw BM25 | 71.31 | 79.58 | 65.23 | 66.30 | 15.50 |
+| Hybrid 25:75 | 73.74 | 81.58 | 64.10 | 66.34 | 13.68 |
+| + Normalization | 73.47 | 81.99 | 64.09 | 66.45 | 13.07 |
+| + Metadata | 75.73 | 83.76 | 68.76 | 70.31 | 11.25 |
+
+### Metadata and fusion
+
+| Metadata placement | R@5 | MRR@10 | NDCG@10 |
+|---|---:|---:|---:|
+| Neither | 73.47 | 64.09 | 66.45 |
+| Dense only | 74.10 | 66.84 | 68.52 |
+| BM25 only | 75.84 | 65.37 | 67.89 |
+| Both | 75.73 | 68.76 | 70.31 |
+
+| Dense:BM25 weight | R@5 | MRR@10 | NDCG@10 | Failure@10 |
+|---|---:|---:|---:|---:|
+| 100:0 | 64.37 | 54.70 | 55.80 | 25.53 |
+| 0:100 | 74.88 | 68.53 | 69.50 | 13.98 |
+| 50:50 | 71.38 | 66.56 | 68.15 | 12.77 |
+| 25:75 | 75.73 | 68.76 | 70.31 | 11.25 |
+| 10:90 | 76.03 | 68.11 | 69.69 | 12.77 |
+
+Weighted RRF sums branch contributions `weight / (60 + rank)`; absent candidates contribute zero. Fusion operates on chunks, while ranking evaluation deduplicates original document IDs.
+
+### Reranking and candidate depth
+
+| Development configuration | R@5 | MRR@10 | NDCG@10 | Failure@10 |
+|---|---:|---:|---:|---:|
+| Hybrid | 75.73 | 68.76 | 70.31 | 11.25 |
+| Direct rerank Top 20 | 75.76 | 69.60 | 70.37 | 11.55 |
+| Direct rerank Top 50 | 74.59 | 69.42 | 69.59 | 11.85 |
+
+Direct reranking offered limited gains. Weighted rank fusion was subsequently evaluated across 30 depth, weight and document-cap combinations, scoring 60,239 question-passage pairs. Best offline configuration: depth 100, hybrid:cross-encoder rank weights 75:25.
+
+## 📑 Context selection
+
+| Development configuration | Context recall | Complete evidence |
+|---|---:|---:|
+| Ranked 5 | 70.89% | 65.35% |
+| Unique document 5 | 75.73% | 69.91% |
+| Ranked 10 | 79.95% | 74.16% |
+| Unique document 10 | 83.76% | 79.03% |
+| Depth 50, cap 3, 15 chunks | 84.20% | 79.03% |
+| Depth 50, cap 1, 15 chunks | 88.04% | 84.19% |
+| Depth 100, cap 1, 15 chunks | 88.14% | 84.19% |
+| Depth 100 + weighted reranking, cap 1 | 89.32% | 85.11% |
+
+Greater document coverage did not guarantee better answers: depth 100/cap 1 reduced correctness from 97.37% to 89.47% on 19 matched development questions. Retained depth 50, cap 3, 15 chunks, exact-text deduplication and a 5,760-token content budget.
+
+## 🤖 Generation and evaluation
+
+The prompt treats retrieved documents as untrusted data, requires evidence citations and instructs abstention when evidence is insufficient. Structured validation checks answer fields, citation identifiers and abstention consistency.
+
+The custom LLM-as-a-judge pipeline scores correctness (0, 0.5, 1), reference fact coverage, faithfulness, citation support and appropriate abstention. Citation validity checks identifiers, not factual entailment.
+
+Cross-encoder augmentation was rejected due to reduced faithfulness and CPU overhead. High reasoning increased mean end-to-end latency from 4.67 to 8.57 seconds while reducing correctness. Answer refinement was stopped after 28 evaluations (73.21% correctness).
+
+## ⚡ Performance and efficiency
+
+| Retrieval configuration | P50 | P95 | P99 |
+|---|---:|---:|---:|
+| Dense | 198.01 ms | 523.20 ms | 1165.06 ms |
+| BM25 | 184.58 ms | 186.78 ms | 187.84 ms |
+| Hybrid | 377.50 ms | 381.97 ms | 389.40 ms |
+
+Warm-model retrieval benchmarks include encoding and cloud search, not generation. Top-50 direct reranking on T4 took 445.20 ms P50; local CPU weighted reranking and selection took 29.99 s P50, with peak RSS 1,113.34 MiB. These are separate hardware and candidate-pool measurements.
+
+Selected generation benchmark: 4.41 s P50 and 7.48 s P95 end-to-end latency.
+
+## 🧪 Engineering and reliability
+
+| Area | Implementation |
+|---|---|
+| Ingestion and indexing | Schema validation, deterministic IDs, batched processing, verified manifests |
+| Generation | Structured JSON, evidence citations, abstention |
+| Evaluation | Checkpointing, budget reservations, failure records |
+| Security | Server-side secrets, read-only database access, restricted inference key |
+| Runtime | Cached model initialization, bounded queue, request timeouts |
+| Observability | Latency, token usage, estimated cost and failure categories |
+| Quality | 245 passing tests, Ruff lint and formatting, GitHub Actions CI |
+| Monitoring | Daily service-health workflow |
+
+## 🚀 Deployment
+
+[Live application](https://huggingface.co/spaces/ashwini786/enterprise-rag-system) provides dense and hybrid modes, optional source filtering, cited answers, evidence excerpts, ranked retrieval, selected context and live metrics.
+
+Hugging Face Spaces uses Python 3.12.12, Gradio and CPU-first embedding inference. Qdrant Cloud and Qubrid provide external search and generation. Public requests are limited to 50 per process-local day, 1,000 characters per question and concurrency 1.
+
+## 📁 Repository
 
 | Path | Purpose |
-| --- | --- |
+|---|---|
+| `src/enterprise_rag/` | Ingestion, indexing, retrieval, generation, evaluation |
 | `app.py` | Interactive application |
-| `src/enterprise_rag/` | Ingestion, indexing, retrieval, generation and evaluation |
-| `configs/` | Versioned system and experiment configurations |
-| `scripts/` | Corpus preparation, indexing and evaluation |
-| `notebooks/` | Reproduction workflows |
-| `data/manifests/` | Corpus, split and index provenance |
-| `results/` | Benchmark summaries and detailed experiment records |
-| `docs/` | Technical documentation |
-| `tests/` | Automated regression tests |
+| `configs/` | Versioned configuration |
+| `scripts/`, `notebooks/` | Reproduction workflows |
+| `data/manifests/` | Corpus and index provenance |
+| `results/` | Experimental records |
+| `tests/` | Regression tests |
+| `docs/` | [Evaluation methodology](docs/evaluation_methodology.md), [failure log](docs/failure_log.md) |
 
-## Local Setup
+## 💻 Local setup
 
 Requires Python 3.11 and uv.
 
-    git clone https://github.com/ashwinichaudhary97/enterprise-rag-system.git
-    cd enterprise-rag-system
-    uv sync --locked
+```bash
+git clone https://github.com/ashwinichaudhary97/enterprise-rag-system.git
+cd enterprise-rag-system
+uv sync --locked --extra app --extra embeddings
+```
 
-Run automated checks:
+Set `QDRANT_URL`, `QDRANT_API_KEY` and `QUBRID_API_KEY` in your environment. A compatible indexed Qdrant collection is required; raw corpus data and credentials are not committed.
 
-    uv run --locked pytest -q
-    uv run --locked ruff check .
-    uv run --locked ruff format --check .
+```bash
+uv run --locked --extra app --extra embeddings python app.py
+uv run --locked pytest -q
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+```
 
-Local inference requires access to the configured Qdrant collections
-and the following environment variables:
-
-- `QDRANT_URL`
-- `QDRANT_API_KEY`
-- `QUBRID_API_KEY`
-
-Install application dependencies and launch:
-
-    uv sync --locked --extra app --extra embeddings
-    uv run --locked --extra app --extra embeddings python app.py
-
-Raw corpus data and credentials are not committed.
-Corpus preparation, indexing and evaluation procedures are
-documented below.
-
-## Evaluation
-
-Results use a custom evidence-aware subset of EnterpriseRAG-Bench.
-Retrieval and generation are evaluated separately.
-
-See the linked evaluation reports for complete metrics, benchmark
-scope, execution coverage, experimental comparisons and limitations.
-
-## Technical Documentation
-
-- [Architecture and deployment](docs/deployment.md)
-- Data: [Analysis](docs/corpus_analysis.md),
-  [Preparation](docs/corpus_preparation.md),
-  [Indexing](docs/corpus_indexing.md)
-- Retrieval: [Baseline](docs/baseline_retrieval.md),
-  [Chunking](docs/chunking_experiment.md),
-  [Metadata](docs/metadata_experiment.md),
-  [Reranking](docs/reranking_experiment.md)
-- Evaluation: [Context selection](docs/context_selection.md),
-  [Final retrieval](docs/final_retrieval.md),
-  [Generation evaluation](docs/generation_evaluation.md),
-  [Failure log](docs/failure_log.md)
-- [Retrieval depth optimization](docs/retrieval_depth_optimization.md)
-- [Final configuration validation](docs/final_configuration_validation.md)
-- [Corpus manifest](data/manifests/corpus_10000_manifest.json)
-
-
-
+Corpus preparation and indexing reproduction instructions are in the [evaluation methodology](docs/evaluation_methodology.md).
 
 ## License
 
