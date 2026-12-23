@@ -61,21 +61,21 @@ Citation validity checks that source IDs exist; citation support measures whethe
 
 ## Contents
 
-| Project overview | Detailed engineering and evaluation |
-|---|---|
-| [Architecture](#architecture) | [Experimental decisions at a glance](#experimental-decisions-at-a-glance) |
-| [Technology stack](#technology-stack) | [Corpus analysis](#corpus-analysis) |
-| [Selected configuration](#selected-configuration) | [Corpus preparation](#corpus-preparation) |
-| [Engineering and reliability](#engineering-and-reliability) | [Corpus indexing](#corpus-indexing) |
-| [Evaluation scope](#evaluation-methodology) | [Baseline retrieval](#baseline-retrieval) |
-| [Deployment](#deployment) | [Chunking experiment](#chunking-experiment) |
-| [Repository](#repository) | [Metadata experiment](#metadata-experiment) |
-| [Local setup](#local-setup) | [Reranking experiment](#reranking-experiment) |
-| [Future work](#future-work) | [Context selection](#context-selection) |
-| [Failure log](FAILURE_LOG.md) | [Final retrieval](#final-retrieval) |
-| | [Generation evaluation](#generation-evaluation) |
-| | [Retrieval depth optimization](#retrieval-depth-optimization) |
-| | [Final configuration validation](#final-configuration-validation) |
+1. [System Architecture](#architecture)
+2. [Technology Stack](#technology-stack)
+3. [Corpus Analysis & Preparation](#corpus-analysis)
+4. [Chunking & Indexing](#corpus-indexing)
+5. [Baseline & Hybrid Retrieval](#baseline-retrieval)
+6. [Metadata Enrichment](#metadata-experiment)
+7. [Cross-Encoder Reranking](#reranking-experiment)
+8. [Context Selection](#context-selection)
+9. [Retrieval Depth Optimization](#retrieval-depth-optimization)
+10. [Generation Experiments](#generation-evaluation)
+11. [Evaluation Methodology](#evaluation-methodology)
+12. [Final Configuration & Validation](#final-configuration-validation)
+13. [Deployment & Engineering](#deployment)
+14. [Repository & Local Setup](#repository)
+15. [Future Work](#future-work)
 
 ## Architecture
 
@@ -145,15 +145,11 @@ Offline indexing is separate from online inference. The application and evaluati
 
 ## Evaluation methodology
 
-[Back to contents](#contents)
-
 Complete experimental history, selection decisions and reproducibility instructions. Later sections supersede historical coverage statements.
 
 **Evaluation scope:** The benchmark uses a custom, evidence-aware 10,000-record subset and a 350/150 development/test partition. The original test partition was reused for subsequent optimization and error analysis; reported results on it are not fresh independent generalization estimates. The initial deployed retrieval configuration was frozen before its original test evaluation. Generation metrics are conditional on successful automated judgments; unjudged requests are not silently counted as correct. Paired comparisons are preferred for selection decisions.
 
 ## Experimental decisions at a glance
-
-[Back to contents](#contents)
 
 | Step | Change | Measured result | Decision |
 |---|---|---|---|
@@ -170,8 +166,6 @@ Complete experimental history, selection decisions and reproducibility instructi
 | Depth 100 + cap 1 | Lightweight context diversity | Test context recall 92.48% vs. 91.47%; dev matched correctness 97.37% → 89.47% | Rejected for generation |
 
 ## Corpus Analysis
-
-[Back to contents](#contents)
 
 ### Dataset
 
@@ -301,8 +295,6 @@ Detailed per-record statistics are retained separately from the Git
 repository.
 
 ## Corpus Preparation
-
-[Back to contents](#contents)
 
 ### Overview
 
@@ -474,8 +466,6 @@ evidence coverage, not retrieval accuracy or generation quality.
 
 ## Corpus Indexing
 
-[Back to contents](#contents)
-
 ### Configuration
 
 - Corpus: 10,000 records from the prepared EnterpriseRAG-Bench subset.
@@ -532,8 +522,6 @@ Re-execution can reuse verified chunks and repeat deterministic
 upserts. Previously uploaded batches are not skipped.
 
 ## Baseline Retrieval
-
-[Back to contents](#contents)
 
 ### Baseline to metadata-enriched hybrid
 
@@ -659,8 +647,6 @@ with its SHA256 recorded in the run manifest.
 
 ## Chunking Experiment
 
-[Back to contents](#contents)
-
 ### Method
 
 Compared fixed token windows with source-aware structural
@@ -728,8 +714,6 @@ interrupted attempt and is not directly comparable with
 full-build durations.
 
 ## Metadata Experiment
-
-[Back to contents](#contents)
 
 ### Representation
 
@@ -820,8 +804,6 @@ Each branch contributes `weight / (60 + rank)`; absent candidates contribute zer
 
 ## Reranking Experiment
 
-[Back to contents](#contents)
-
 ### Experimental Setup
 
 The metadata-enriched weighted RRF configuration was evaluated
@@ -891,8 +873,6 @@ Results are development-set measurements on the custom
 evidence-aware corpus.
 
 ## Context Selection
-
-[Back to contents](#contents)
 
 ### Experimental Setup
 
@@ -966,8 +946,6 @@ See [generation evaluation](#generation-evaluation) for
 evaluation scope and limitations.
 
 ## Final Retrieval
-
-[Back to contents](#contents)
 
 ### Selected Configuration
 
@@ -1061,8 +1039,6 @@ The complete candidate caches are retained separately from the
 repository. Run manifests contain their SHA256 fingerprints.
 
 ## Generation Evaluation
-
-[Back to contents](#contents)
 
 ### LLM-as-a-judge and reliability
 
@@ -1345,8 +1321,6 @@ See [final configuration validation](#final-configuration-validation) for the pa
 
 ## Retrieval Depth Optimization
 
-[Back to contents](#contents)
-
 ### Experimental setup
 
 The existing hybrid retrieval system was evaluated with candidate
@@ -1462,8 +1436,6 @@ evaluation archive, not only the published summary files.
 
 ## Final Configuration Validation
 
-[Back to contents](#contents)
-
 ### Objective
 
 Evaluate whether increased retrieval depth and document diversity
@@ -1537,8 +1509,6 @@ See the evaluation scope at the start of this document.
 - [Retrieval experiments](#retrieval-depth-optimization)
 
 ## Deployment
-
-[Back to contents](#contents)
 
 ### Deployment Overview
 
