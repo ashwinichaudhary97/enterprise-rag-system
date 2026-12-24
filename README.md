@@ -44,20 +44,18 @@ Ranking scores are percentages on 141 evidence-bearing questions from the 150-qu
 
 ## 🧠 Generation ablation
 
-| Configuration | Judged | Correctness | Faithfulness | Citation support | Citation validity | Appropriate abstention | P50 E2E |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Dense baseline | 35 | 44.29% | 90.58% | 95.65% | 100% | 88.57% | 3.87 s |
-| Hybrid retrieval | 30 | 63.33% | 97.42% | 100% | 100% | 96.67% | 3.72 s |
-| + Completeness prompt | 65 | 68.46% | 96.36% | 100% | 100% | 95.38% | 4.48 s |
-| + 15-chunk context (selected) | 56 | **79.46%** | **98.91%** | 99.04% | 100% | 98.21% | 4.41 s |
-| + Reranked augmentation | 54 | 82.41% | 97.53% | 99.02% | 100% | 100% | 4.91 s |
-| + Higher reasoning (vs. 15 chunks) | 48 | 82.29% | 97.30% | 98.40% | 100% | 97.92% | 7.44 s |
+Per-run generation results:
 
-These are per-run aggregates on different successfully judged subsets; controlled paired comparisons and selection decisions are in [Generation evaluation](#generation-evaluation). Higher reasoning and reranked augmentation were not selected.
+| Configuration | Correctness | Faithfulness | Citation support | Citation validity | Appropriate abstention | P50 E2E |
+|---|---:|---:|---:|---:|---:|---:|
+| Dense baseline | 44.29% | 90.58% | 95.65% | 100% | 88.57% | 3.87 s |
+| Hybrid retrieval | 63.33% | 97.42% | 100% | 100% | 96.67% | 3.72 s |
+| + Completeness prompt | 68.46% | 96.36% | 100% | 100% | 95.38% | 4.48 s |
+| **+ 15-chunk context (selected)** | 79.46% | 98.91% | 99.04% | 100% | 98.21% | 4.41 s |
+| + Reranked augmentation | 82.41% | 97.53% | 99.02% | 100% | 100% | 4.91 s |
+| + Higher reasoning (vs. 15 chunks) | 82.29% | 97.30% | 98.40% | 100% | 97.92% | 7.44 s |
 
-**Extended evaluation:** 150 test-partition questions attempted, 99 valid judgments (66% coverage): 75.76% correctness, 96.45% faithfulness, 97.66% citation support, 100% citation validity and 97.98% appropriate abstention. Automated quality scores exclude unjudged cases.
-
-Citation validity checks that source IDs exist; citation support measures whether cited evidence supports the claim. No separate citation-accuracy metric was computed.
+For detailed analysis, experimental comparisons and configuration selection, see [Generation Evaluation](#generation-evaluation).
 
 ## Contents
 
@@ -1039,6 +1037,23 @@ The complete candidate caches are retained separately from the
 repository. Run manifests contain their SHA256 fingerprints.
 
 ## Generation Evaluation
+
+### Per-run generation aggregates
+
+| Configuration | Judged | Correctness | Faithfulness | Citation support | Citation validity | Appropriate abstention | P50 E2E |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Dense baseline | 35 | 44.29% | 90.58% | 95.65% | 100% | 88.57% | 3.87 s |
+| Hybrid retrieval | 30 | 63.33% | 97.42% | 100% | 100% | 96.67% | 3.72 s |
+| + Completeness prompt | 65 | 68.46% | 96.36% | 100% | 100% | 95.38% | 4.48 s |
+| + 15-chunk context (selected) | 56 | **79.46%** | **98.91%** | 99.04% | 100% | 98.21% | 4.41 s |
+| + Reranked augmentation | 54 | 82.41% | 97.53% | 99.02% | 100% | 100% | 4.91 s |
+| + Higher reasoning (vs. 15 chunks) | 48 | 82.29% | 97.30% | 98.40% | 100% | 97.92% | 7.44 s |
+
+These are per-run aggregates on different successfully judged subsets; controlled paired comparisons and selection decisions are in [Generation evaluation](#generation-evaluation). Higher reasoning and reranked augmentation were not selected.
+
+**Extended evaluation:** 150 test-partition questions attempted, 99 valid judgments (66% coverage): 75.76% correctness, 96.45% faithfulness, 97.66% citation support, 100% citation validity and 97.98% appropriate abstention. Automated quality scores exclude unjudged cases.
+
+Citation validity checks that source IDs exist; citation support measures whether cited evidence supports the claim. No separate citation-accuracy metric was computed.
 
 ### LLM-as-a-judge and reliability
 
