@@ -135,8 +135,8 @@ Offline indexing is separate from online inference. The application and evaluati
 |---|---|
 | Data integrity | Schema checks, deterministic identities, verified manifests |
 | Retrieval | Metadata-aware dual vectors, weighted rank fusion, context budget |
-| Grounding | Evidence-only generation, citations, abstention |
-| Evaluation | Checkpointed generation and judging, budget guards, failure records |
+| Hallucination mitigation | Evidence-grounded generation, structured citation validation and abstention when evidence is insufficient |
+| Custom evaluation harness | Automated retrieval and generation benchmarking, LLM-as-a-judge scoring, checkpoint recovery, budget guards and failure records |
 | Security | Server-side secrets and restricted service credentials |
 | Runtime | Cached models, bounded queue, request timeouts, CPU-first inference |
 | Observability | Token counts, latency, estimated cost and failure categories |
@@ -145,7 +145,7 @@ Offline indexing is separate from online inference. The application and evaluati
 
 ## Evaluation methodology
 
-Complete experimental history, selection decisions and reproducibility instructions. Later sections supersede historical coverage statements.
+Custom Python evaluation harness for automated retrieval and generation benchmarking, programmatic citation validation, matched-question ablations, persistent checkpoint recovery and reproducible experiment tracking. Complete experimental history, selection decisions and reproduction instructions are documented below. Later sections supersede historical coverage statements.
 
 **Evaluation scope:** The benchmark uses a custom, evidence-aware 10,000-record subset and a 350/150 development/test partition. The original test partition was reused for subsequent optimization and error analysis; reported results on it are not fresh independent generalization estimates. The initial deployed retrieval configuration was frozen before its original test evaluation. Generation metrics are conditional on successful automated judgments; unjudged requests are not silently counted as correct. Paired comparisons are preferred for selection decisions.
 
